@@ -2,9 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<!-- Segurança: o app só carrega os próprios arquivos e não abre conexões. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>GUSS • Makerverse</title>
-<style>__CSS__</style>
+<link rel="stylesheet" href="game.css">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -76,9 +78,7 @@
   </div>
   <div id="corner">
     <span id="soundFeedback" role="status"></span>
-    <button class="circle" id="sound" aria-label="Som"><svg><use href="#audio"/></svg></button>
-    <button class="circle" id="full" title="Tela cheia" aria-label="Tela cheia"><svg><use href="#screen"/></svg></button>
-  </div>
+    <button class="circle" id="sound" aria-label="Som"><svg><use href="#audio"/></svg></button>  </div>
   <div id="cinema" hidden>
     <div id="mist"></div>
     <div id="shotLabel"></div>
@@ -182,7 +182,8 @@
         <p id="description"></p>
         <button id="download"><svg aria-hidden="true"><use href="#save13"/></svg>Exportar partida (.JSON)</button>
         <button id="upload"><svg aria-hidden="true"><use href="#loadIcon"/></svg>Importar arquivo JSON</button>
-        <input id="loadfile" hidden type="file" accept=".json,application/json">
+        <!-- Sem accept: alguns apps entregam o JSON com outro tipo. importSave valida o conteúdo. -->
+        <input id="loadfile" hidden type="file">
         <div id="checkfile" role="status"></div>
         <button id="confirmLoad" hidden>Usar partida importada</button>
         <button class="gold back">Voltar</button>
@@ -247,10 +248,10 @@
       </section>
       <section id="error" hidden>
         <h1>Gráficos 3D</h1>
-        Não foi possível iniciar o WebGL 2. Abra o arquivo no Chrome ou Edge com a aceleração gráfica ativada.
+        Não foi possível iniciar o WebGL 2. Atualize o Android System WebView e o Chrome pela Play Store e abra o jogo de novo.
       </section>
     </article>
   </div>
 </main>
-<script>__JS__</script>
+<script src="game.js"></script>
 </body></html>

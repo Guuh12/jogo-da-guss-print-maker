@@ -1,10 +1,12 @@
 # GUSS Makerverse • 1.6.1 — Ilhotas e Estação Aurora
 
-Abra GUSS-Makerverse-1.6.1.html em um navegador com WebGL 2. O jogo contém as dependências e os recursos visuais no próprio arquivo. Funciona offline em um navegador que aceite abrir HTML local. A prévia de arquivos de alguns celulares não executa scripts. Nesse caso, sirva o HTML por HTTP ou HTTPS e abra o endereço no navegador.
+Jogo para Android, feito para a Play Store. Funciona offline e não pede permissões. Veja [Gerar o app](#gerar-o-app) para compilar e a [Política de Privacidade](PRIVACIDADE.md).
+
+Os históricos das versões 1.0 a 1.6 mais abaixo são da época em que o jogo era um arquivo HTML para navegador.
 
 ## Como manter sua partida
 
-Na 1.6, abra a pausa com Esc ou com o botão de pausa. Escolha **Salvamentos** e **Exportar partida (.JSON)**. No menu da 1.6.1, escolha **Carregar Save (.JSON)**, selecione o arquivo, confira o resumo e clique em **Usar partida importada**. Guarde o JSON como cópia de segurança. O navegador pode manter um espaço de armazenamento diferente para cada arquivo HTML.
+A partida fica salva no aparelho e é apagada se o app for desinstalado. Para trocar de celular ou trazer uma partida da versão de navegador, abra a pausa e escolha **Salvamentos** e **Exportar partida (.JSON)**. No outro aparelho, escolha **Carregar Save (.JSON)** no menu, selecione o arquivo, confira o resumo e toque em **Usar partida importada**.
 
 ## Expansão da 1.6.1
 
@@ -240,7 +242,7 @@ Os cinco petiscos novos ficam no menu Pets. A erva solar continua na mochila e t
 
 ## Partidas
 
-Abra a pausa com Esc ou o botão de pausa e escolha **Salvamentos**. Também há acesso nas opções iniciais. Exporte o JSON antes de trocar de arquivo, de navegador ou de aparelho. O armazenamento local depende da origem e das permissões do navegador. O jogo não envia partidas a um servidor.
+Abra a pausa com Esc ou o botão de pausa e escolha **Salvamentos**. Também há acesso nas opções iniciais. Exporte o JSON antes de trocar de aparelho ou desinstalar o app. O jogo não envia partidas a um servidor.
 
 - O relógio conta 120 segundos de jogo ativo, sem contar menus ou o avanço de tempo da cama. O ícone de disquete com “Salvo” confirma o automático. Operações como coleta, construção, impressão concluída, pausa e saída também gravam o progresso.
 - Cada edição usa uma chave local separada. O sistema tenta carregar a cópia principal, depois o backup da gravação anterior e em seguida as chaves da 1.5, da 1.4, da 1.3, da 1.2, da 1.1, da 1.0, da 0.9.1, da edição Veículos e das séries 0.9, 0.8 e 0.7, se disponíveis na origem atual. Se o navegador bloquear a gravação, exporte manualmente antes de sair.
@@ -267,7 +269,13 @@ Abra a pausa com Esc ou o botão de pausa e escolha **Salvamentos**. Também há
 | `src/audio/` | Volumes, sons do ambiente e sintetizador |
 | `src/styles/` | Arquivos CSS |
 | `src/assets/` | Imagens |
+| `src/platform/` | Ligação com o Android: botão Voltar, exportar arquivo e aviso de WebView antigo |
+| `android/` | Projeto Android: permissões, ícones, versão e assinatura |
+| `loja/` | Imagens para a página da Play Store |
+| `.github/workflows/` | Compilação do app pelo GitHub |
 | `tests/` | Testes automatizados |
+
+A pasta `www/` é gerada pelo build. Não edite os arquivos dela.
 
 Ao criar um arquivo, coloque-o na pasta do assunto que ele trata. Um arquivo CSS novo também precisa ser incluído na lista de `build.mjs`.
 
@@ -326,17 +334,47 @@ Ao criar um arquivo, coloque-o na pasta do assunto que ele trata. Um arquivo CSS
 - src/graphics/Visibility.js testa a distância e o volume visível da câmera. As matrizes visíveis de árvores e rochas são reunidas nos lotes já existentes. Os grupos externos dos itens preservam o estado de coleta. Abaixo da qualidade normal as distâncias são reduzidas em 20%.
 - src/core/resources.js distingue recursos exclusivos dos compartilhados. Ao desmontar uma peça, somente a instância removida é liberada. O descarte geral ocorre ao sair da página quando ela não será mantida em cache.
 
-## Compilar e testar
+## Gerar o app
 
-Use Node.js 22 ou 24 e npm. Execute na pasta do projeto.
+### Pelo GitHub, sem instalar nada
+
+1. Envie as mudanças para o GitHub.
+2. No repositório, abra **Actions → App Android → Run workflow**.
+3. Ao terminar, abra a execução e baixe **guss-teste-apk** para instalar no celular. Com a chave configurada, aparece também **guss-play-store-aab**, o arquivo que vai para a Play Store.
+
+### Chave de assinatura
+
+A Play Store só aceita o app assinado com a sua chave. Crie a chave uma única vez, fora da pasta do projeto, e guarde uma cópia do arquivo e da senha em local seguro:
+
+```sh
+keytool -genkeypair -v -keystore guss.jks -alias guss -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Use a mesma senha para o arquivo e para a chave. No GitHub, em **Settings → Secrets and variables → Actions**, crie dois segredos:
+
+- `ANDROID_KEYSTORE_BASE64`: o conteúdo de `guss.jks` em base64. No PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\guss.jks")) | Set-Clipboard`
+- `ANDROID_KEYSTORE_PASSWORD`: a senha da chave.
+
+Nunca envie o arquivo `guss.jks` para o repositório.
+
+### No computador
+
+Use Node.js 24 e o Android Studio. Execute na pasta do projeto:
 
 ```sh
 npm ci
 npm test
 npm run build
+npx cap open android
 ```
 
-Os testes de tests/creatures.test.mjs verificam os seis habitats, a domesticação, os bônus, as transferências de carga e a migração da 0.8. A instalação de dependências requer internet. O build grava GUSS-Makerverse-1.6.1.html na raiz. Os testes de unidade cobrem as regras de jogo, a persistência, a validação, o descarte e o retorno dos objetos à cena. Para comparar desempenho, repita a mesma rota com o mesmo aparelho, câmera, qualidade, horário e clima. O custo de renderização depende do hardware.
+### Nova versão
+
+Altere a versão em `package.json` e em `src/core/version.js`. O número interno exigido pela Play Store aumenta sozinho a cada execução no GitHub. Ao mudar a versão, acrescente a anterior à lista `LEGACY` de `src/core/SaveSystem.js` para que os jogadores não percam a partida.
+
+### Testes
+
+Os testes de tests/creatures.test.mjs verificam os seis habitats, a domesticação, os bônus, as transferências de carga e a migração da 0.8. A instalação de dependências requer internet. Os testes de unidade cobrem as regras de jogo, a persistência, a validação, o descarte e o retorno dos objetos à cena. Para comparar desempenho, repita a mesma rota com o mesmo aparelho, câmera, qualidade, horário e clima. O custo de renderização depende do hardware.
 
 ## Controles por toque
 
@@ -362,4 +400,4 @@ A horta produz ervas. O gerador fornece energia contínua e o painel solar funci
 
 ## Créditos
 
-Guss foi adaptado da identidade visual da Guss Print Maker. O modelo 3D é construído com formas geométricas no próprio jogo. Three.js usa a licença MIT. As fontes Titan One e Nunito usam a SIL Open Font License. Os textos das licenças estão incorporados nos HTMLs.
+Guss foi adaptado da identidade visual da Guss Print Maker. O modelo 3D é construído com formas geométricas no próprio jogo. Three.js usa a licença MIT. As fontes Titan One e Nunito usam a SIL Open Font License. O Capacitor usa a licença MIT. Os textos das licenças estão incorporados no app.

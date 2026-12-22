@@ -1,0 +1,21 @@
+{
+  "appId": "com.gussprintmaker.makerverse",
+  "appName": "Guss Makerverse",
+  "webDir": "www",
+  "backgroundColor": "#12143a",
+  "loggingBehavior": "debug",
+  "server": {
+    "androidScheme": "https",
+    "errorPath": "atualize.html"
+  },
+  "android": {
+    "minWebViewVersion": 111
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

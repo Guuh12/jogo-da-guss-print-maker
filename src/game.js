@@ -1,3 +1,4 @@
+import { exportFile, onBack } from './platform/android.js'
 import { interfacePanels } from './ui/Interface.js'
 import { newStory, total, objective, has } from './story/StoryData.js'
 import { sites, encounter } from './story/Ruins.js'
@@ -146,7 +147,7 @@ function save(automatic = false) {
   if (!game) return
   saved = structuredClone(state)
   const ok = saves.commit(saved)
-  const message = ok ? 'Partida salva neste navegador · Automático a cada 2 min' : 'Falha ao salvar. Exporte o JSON pelo menu de pausa.'
+  const message = ok ? 'Partida salva neste aparelho · Automático a cada 2 min' : 'Falha ao salvar. Exporte o JSON pelo menu de pausa.'
   $('storage').classList.toggle('failed', !ok)
   $('storage').textContent = message
   if (automatic === true || !ok) {
@@ -240,15 +241,6 @@ $('quality').onchange = () => {
   write(SET, settings)
   resize()
 }
-show('full', !!document.fullscreenEnabled)
-$('full').onclick = async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen()
-    else await document.documentElement.requestFullscreen()
-  } catch {
-    show('full', false)
-  }
-}
 document.addEventListener('click', (e) => {
   if (e.target.closest('button') && !e.target.closest('#sound')) chord([465], 0.065, 0.025)
 })
@@ -298,7 +290,7 @@ function openPanel(name) {
   if (name === 'transfer') {
     importRequest++
     $('description').textContent = saved
-      ? 'Baixe um arquivo JSON para continuar em outra versão ou navegador.'
+      ? 'Guarde um arquivo JSON para continuar em outro aparelho.'
       : 'Escolha uma partida do Makerverse em formato JSON.'
     $('download').disabled = !saved
     $('checkfile').textContent = ''
@@ -333,18 +325,18 @@ $('modal').onclick = (e) => {
   if (e.target === $('modal')) back()
 }
 $('radar').onclick = () => openPanel('chart')
-$('download').onclick = () => {
+$('download').onclick = async () => {
   if (!saved) return
-  const url = URL.createObjectURL(
-    new Blob([exportSave({ ...defaults(), ...saved })], { type: 'application/json' }),
-  )
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'GUSS-Partida-' + GAME_VERSION + '.json'
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 5000)
+  try {
+    await exportFile(
+      'GUSS-Partida-' + GAME_VERSION + '.json',
+      exportSave({ ...defaults(), ...saved }),
+    )
+  } catch {
+    // O botão existe em Salvamentos e na confirmação de Novo jogo.
+    for (const id of ['checkfile', 'resetInfo'])
+      $(id).textContent = 'Não foi possível exportar a partida. Tente outra pasta.'
+  }
 }
 $('upload').onclick = () => {
   $('loadfile').value = ''
@@ -680,7 +672,16 @@ addEventListener('pagehide', event => {
 })
 document.addEventListener('visibilitychange', () => {
   audio.visible(!document.hidden)
-  if (document.hidden && active()) openPanel('paused')
+  if (!document.hidden) return
+  // O Android pode encerrar o app em segundo plano sem aviso.
+  if (active()) openPanel('paused')
+  else save()
+})
+// No celular, Voltar faz o mesmo que Esc no teclado.
+onBack(() => {
+  if (!game && !stack.length) return false
+  dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', cancelable: true }))
+  return true
 })
 $('view').onpointerdown = (e) => {
   if (!active() || fingers.size >= 2 || (e.pointerType === 'mouse' && e.button !== 0)) return
