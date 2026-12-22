@@ -1,0 +1,16 @@
+{
+  "name": "guss-makerverse",
+  "version": "1.6.1",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/titan-one": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "three": "^0.187.0",
+    "esbuild": "^0.28.2"
+  },
+  "type": "module"
+}

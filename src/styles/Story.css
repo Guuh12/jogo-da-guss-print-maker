@@ -1,0 +1,69 @@
+#quest{text-align:left;justify-content:flex-start;color:white}
+#quest:hover{border-color:#7cf5fc}
+#cinema{position:absolute;inset:0;background:linear-gradient(#060822 0% 6%,#06082252 6%,transparent 23% 68%,#08092788 89%,#060822 94%);z-index:7;pointer-events:auto;isolation:isolate}
+#mist{position:absolute;inset:6% 0;background:#dbedff;pointer-events:none}
+#shotLabel,#skipStory{position:absolute;top:max(env(safe-area-inset-top),4.6vh);font-size:clamp(12px,1.18vw,19px);padding:10px 15px;border-radius:30px;border:1px solid #a4ecff73;background:#111739df;color:#ebfcff}
+#skipStory{z-index:2;right:4vw;min-height:42px}
+#skipStory svg{width:16px;height:14px;color:#6cfff6}
+#shotLabel{left:4vw;font-size:clamp(10px,.92vw,16px);letter-spacing:.14em;color:#98f1ff;max-width:60vw}
+#subtitle{position:absolute;left:50%;transform:translateX(-50%);bottom:8%;background:#0a1037cf;border:1px solid #bbc7ff50;padding:.64em 1.1em;border-radius:1.1em;width:max-content;max-width:88%;text-align:center;font-size:clamp(15px,1.65vw,29px);text-shadow:0 2px 4px #0e092d}
+#subtitle:empty{display:none}
+#filmProgress{position:absolute;bottom:4%;left:4%;height:3px;width:92%;transform-origin:left;background:linear-gradient(90deg,#3ba8ff,#6affea);border-radius:3px}
+#credits{pointer-events:none;position:absolute;inset:0;display:grid;align-content:center;text-align:center;font:clamp(58px,10vmin,124px)/1 Titan;color:#ffcf43;text-shadow:0 5px #361457;background:#09082685;animation:credit 1s ease-out}
+#credits small{font:900 .18em Nunito;color:#fff;margin-bottom:1.1em}
+#credits b{font:400 .44em Titan;color:#9cfaff}
+#credits div{font:900 clamp(15px,2.55vmin,32px)/1.65 Nunito;color:#fff;text-shadow:0 2px 4px #050433;margin-top:1.2em}
+#credits strong{color:#ffdc82}
+@keyframes credit{from{opacity:0;transform:translateY(20px)}}
+article:has(#journal:not([hidden])){width:min(95vw,748px);padding:clamp(14px,2.2vw,32px);background:radial-gradient(ellipse at 0 10%,#263a76,transparent 62%),linear-gradient(145deg,#171f47,#100e30);border-color:#71daff69}
+#journal{font-size:clamp(14px,1.1vw,18px);text-align:left}
+#journal>small{padding-right:42px;color:#69f8eb;letter-spacing:.18em}
+#journal h1{margin:.16em 0 .76em;padding-right:32px;font-size:1.82em}
+#journal .repairs{display:grid;grid-template-columns:minmax(140px,30%) 1fr;align-items:center;gap:1.1em}
+.repairs>div:first-child{text-align:center}
+.repairs>div:first-child>strong{font:1.17em Titan;color:#fff}
+.brief{color:#9cf6e9}
+.projection{overflow:hidden;position:relative;isolation:isolate;display:grid;place-items:center;border-radius:1em;background:repeating-linear-gradient(90deg,#3bcaff18 0 1px,transparent 1px 21px),repeating-linear-gradient(#3bcaff18 0 1px,transparent 1px 21px),#061830;border:1px solid #66e1fc62;margin-bottom:15px}
+.projection canvas{width:100%;transform:scaleY(-1);mix-blend-mode:screen;animation:floatScan 4s ease-in-out infinite}
+.projection:after{content:'';width:100%;height:2px;background:#adfffa;box-shadow:0 0 11px #18feff;position:absolute;animation:scanShip 3s ease-in-out infinite}
+@keyframes scanShip{0%,100%{top:0;opacity:.2}50%{top:100%;opacity:.8}}
+@keyframes floatScan{50%{transform:translateY(-4%) scaleY(-1)}}
+.sockets{display:grid;gap:.48em}
+.sockets>div{display:grid;grid-template-columns:2.3em 1fr auto;align-items:center;gap:.77em;background:#0b1233ad;border:1px solid #748fc959;border-radius:1.12em;padding:.72em}
+.sockets b{color:var(--part);background:color-mix(in srgb,var(--part) 12%,transparent);border:1px solid var(--part);border-radius:36%;line-height:2.18em;text-align:center}
+.sockets strong,.recipes strong{display:block;color:#fff;line-height:1.16}
+.sockets span{display:block;color:#acbee9;font-size:.86em}
+#journal button{font-size:.95em;touch-action:pan-y;min-height:40px}
+#journal .sockets button{width:auto;margin:0;padding:.52em .77em;font-size:.91em}
+#journal button.marked{color:#6cffff;border-color:#6cffff}
+#journal button:disabled{opacity:.44;pointer-events:none;filter:grayscale(.7)}
+#journal blockquote{margin:0;padding:1em 1.3em;color:#e3efff;background:#0d1233ad;border-left:3px solid #60fff5;border-radius:.25em 1em 1em .25em;font-size:1.12em;line-height:1.6}
+#journal h3{color:#ffdb74}
+#journal .side,.recipes{display:flex;gap:10px}
+#journal aside{font-size:.93em;color:#b2c8ea;line-height:1.35;text-align:center}
+.recipes>div{flex:1;padding:1em;background:#131838;border-radius:1em;border:1px solid #fadb774a;display:flex;flex-direction:column}
+.recipes strong{color:#ffda67;margin-bottom:6px}
+.recipes>div>div{flex:1}
+#moonInfo,#hud.lunar :is(#tools,#belt,#location,#radar,#meters,#fuel,#queue7,#buddy7,#beacon,#bagbtn,#leaveStudio,#blueprint){display:none!important}
+#hud.lunar #moonInfo{display:grid!important;position:absolute;top:calc(var(--edge) + 74px);left:var(--edge);backdrop-filter:blur(5px);border-radius:1em;padding:10px 16px;background:var(--panel);color:#fff;line-height:1.4}
+#moonGold{color:#ffda5a}
+@media(max-width:600px){
+  #journal .repairs{display:block}
+  .repairs>div:first-child{display:grid;grid-template-columns:36% 1fr;gap:0 8px;align-items:center;margin-bottom:10px}
+  .projection{grid-row:1/4;margin:0}
+  #journal h1{font-size:1.44em;margin-bottom:.45em}
+  #journal .repairs button{margin-top:.24em;font-size:12px;padding:.48em;min-height:36px}
+  .sockets>div{padding:.54em;gap:.56em;grid-template-columns:1.92em 1fr auto;font-size:13px}
+  .sockets b{line-height:1.84em}
+  .recipes{display:grid}
+  #journal .side button{font-size:12px}
+  #shotLabel{font-size:10px;letter-spacing:.07em}
+}
+@media(max-height:490px){
+ #journal{font-size:12px}
+ #journal h1{margin:0 0 .4em}
+ .sockets>div{padding:.36em}
+ #journal .sockets button{min-height:34px}
+ #credits{font-size:45px}
+ #credits div{font-size:13px}
+}

@@ -1,0 +1,337 @@
+
+/* Interface de Órbita */
+#modal {
+  --ice:#7bf5fa;--muted:#b2c8e9;--night:#0c1734;--stroke:#88b8ed38;
+  background:radial-gradient(ellipse at 50% 45%,#0e14423d,#050922b8);
+  backdrop-filter:blur(5px);
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+}
+#modal article {
+  max-height:100%;max-width:100%;overscroll-behavior:contain;
+  border-radius:26px;border-color:#80c9ff66;
+  background:radial-gradient(ellipse at 0 0,#20447b94,transparent 58%),linear-gradient(135deg,#192652,#0c1533 85%);
+  box-shadow:inset 0 2px 0 #9cdeff22,0 22px 72px #0208209e;
+  scrollbar-width:thin;scrollbar-color:#527db1 transparent;
+}
+#modal article button {touch-action:manipulation}
+#modal button:focus-visible,#modal select:focus-visible,#modal input:focus-visible{outline:2px solid #9cfff7;outline-offset:1px}
+#modal #closebtn{z-index:3;right:16px;top:15px;width:37px;height:37px;background:#0b183b;border-color:#98caff66}
+#modal #closebtn:hover{background:#9b385e;color:white}
+#modal article:is([data-page=paused],[data-page=config],[data-page=controls],[data-page=transfer]){padding:24px;font-size:16px;width:min(444px,96vw)}
+#modal article[data-page=config]{width:min(710px,96vw)}
+#modal article[data-page=controls]{width:min(970px,96vw)}
+#modal h1.uiTitle{display:flex;align-items:center;justify-content:flex-start;gap:12px;font:400 25px/1.12 Titan,sans-serif;margin:0 0 20px;letter-spacing:.01em;text-align:left;padding-right:32px}
+#modal .uiTitle>svg{height:42px;width:42px;flex:none;background:linear-gradient(130deg,#287088,#234779);border-radius:14px;padding:9px;color:var(--ice);border:1px solid #73eeff4d}
+#modal h2{font-size:12px;font-weight:900;text-transform:uppercase;color:var(--ice);letter-spacing:.115em;text-align:left;display:flex;align-items:center;gap:9px;margin:0 0 8px;line-height:1.3}
+#modal :is(#paused,#config,#controls,#transfer,#inventory)>.gold {min-height:44px;margin:15px auto 4px;padding:.7em;font-size:16px}
+#modal :is(#config,#controls,#inventory)>.gold {max-width:270px}
+.status13,.configGrid>div,#helpGrid>div{border:1px solid var(--stroke);background:linear-gradient(135deg,#132244,#0c1836);border-radius:17px;padding:15px 17px}
+.status13{background:radial-gradient(ellipse at 100% 0,#34588c80,transparent 66%),#0c1737}
+.where,.milestones,.milestones span{display:flex;align-items:center;gap:8px}
+.where{font-size:16px;color:#fff;line-height:1.2;text-align:left}
+.where svg{color:var(--ice);flex:none}
+.where b{margin-left:auto;color:#ffdd7c;font-size:14px}
+.milestones{justify-content:space-between;padding-top:11px;margin-top:12px;border-top:1px solid var(--stroke);color:var(--muted);font-size:13px}
+.milestones svg{color:#9faaff;flex:none}
+.configGrid,.pauseGrid,#helpGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pauseGrid{margin-top:14px;gap:9px}
+#modal .pauseGrid button,#modal .configGrid button,#modal #transfer button:not(.gold){font-size:15px;min-height:46px;margin:0;box-shadow:0 3px 0 #07112b;background:linear-gradient(135deg,#253e6a,#213158);border-color:#6993cc69;padding:10px 8px}
+#modal .pauseGrid button svg,#modal .configGrid button svg,#modal #transfer button svg{color:var(--ice)}
+#storage{color:#a1ebd3;opacity:1;margin:17px 0 0;font-size:12px}
+#storage.failed{color:#ff9c8b}
+#modal .configGrid button,#modal #transfer button:not(.gold){margin-top:12px}
+#modal .configGrid #new{color:#ffbaa6;border-color:#f996875e;background:#3a2b4c}
+#modal #new svg{color:inherit}
+.configGrid label{font-size:14px;color:#edf5ff;min-height:44px;gap:6px;padding:6px 0}
+.configGrid label:last-of-type{border:0}
+.configGrid select{max-width:72%;background:#1f315b;border:1px solid #608acb80;padding:7px}
+.configGrid input[type=checkbox]{margin:0;appearance:none;flex:none;background:#263963;width:46px;height:26px;padding:3px;border-radius:16px;box-shadow:inset 0 0 0 1px #badfff42}
+.configGrid input[type=checkbox]:after{content:'';display:block;background:#dbebff;width:20px;height:20px;border-radius:50%;transition:transform .16s}
+.configGrid input:checked{background:#4ce1d5}
+.configGrid input:checked:after{background:#0d2340;transform:translateX(20px)}
+.configGrid label.slider{flex-wrap:wrap}
+#sense{width:100%;max-width:100%;height:21px;margin:0;accent-color:var(--ice);touch-action:pan-y}
+#senseValue{color:#ffdb6b}
+#qualityHelp{font-size:12px;color:var(--muted);text-align:left}
+#description{font-size:14px;text-align:left;padding:14px 1px;line-height:1.4}
+#modal #transfer #confirmLoad{background:#155558;color:#baffed;border-color:#5bffce88}
+#helpGrid{grid-template-columns:repeat(3,minmax(0,1fr));text-align:left}
+#helpMode,#modal #bagTabs{display:flex;gap:4px;padding:4px;background:#091632;border:1px solid #a6ccfa2b;border-radius:14px}
+#helpMode{max-width:430px;margin:0 auto 18px}
+#modal #helpMode button,#modal #bagTabs button{margin:0;box-shadow:none;font-size:14px;padding:8px 11px;white-space:nowrap;min-height:37px;color:var(--muted);background:none;border:1px solid transparent;border-radius:10px}
+#modal :is(#helpMode,#bagTabs) button[aria-pressed=true]{color:#f7ffff;background:linear-gradient(130deg,#18527c,#203e78);border-color:#65ebfc88;box-shadow:inset 0 1px 0 #a9ffff30}
+#modal :is(#helpMode,#bagTabs) svg {width:18px;height:18px;color:var(--ice)}
+.binding{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:47px;font-size:13px;line-height:1.23;padding:7px 0;border-top:1px solid #799bd628;color:#ebf1ff}
+.binding b,.binding kbd{max-width:57%;text-align:right}
+.binding kbd{color:#ffdf87;background:#1e3054;flex:none;text-align:center;line-height:1.36}
+.binding b{font-size:12px;color:#95efff}
+
+/* Mochila */
+#modal article[data-page=inventory]{width:min(96vw,984px);padding:18px 20px 15px;font-size:16px}
+.packHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:50px;margin-bottom:14px}
+#modal .packHead h1.uiTitle{margin:0;padding:0}
+#packLevel{font:900 13px Nunito;color:#ffd86b;background:#ffb73714;box-shadow:inset 0 0 0 1px #ffbd4747;border-radius:9px;white-space:nowrap;padding:5px 9px}
+#inventory[data-preview] #packLevel,#modal #inventory[data-preview] #bagTabs{display:none}
+#modal #bagTabs{margin:0;flex-shrink:0}
+#modal #bagTabs button{width:auto;padding-inline:17px}
+#bagTabs b{border-radius:6px;padding:2px 6px;color:#ffdd87;background:#080e2b91;font-size:12px}
+#packLayout{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:14px}
+#dressing,#bagSupplies{background:#0b1635cc;border:1px solid #82cfff36;border-radius:19px;padding:13px;min-width:0}
+.portrait{
+  height:clamp(158px,26vh,237px);
+  background:
+    radial-gradient(circle at 24% 28%,white .9px,transparent 1.6px),
+    radial-gradient(circle at 77% 17%,#a1ffff 1.4px,transparent 2px),
+    radial-gradient(circle at 18% 75%,#93cfff 1px,transparent 2px),
+    radial-gradient(circle at 80% 68%,#90eeff 1px,transparent 2px),
+    repeating-radial-gradient(circle at 50% 56%,transparent 0 36px,#94ccff1f 37px,transparent 38px 42px),
+    radial-gradient(ellipse at 50% 75%,#2a7b97,#263f79 54%,#182951 90%);
+  border:1px solid #75c3fa42;
+}
+.portrait:before{width:44%;height:13%;bottom:5%;box-shadow:0 0 18px #3be2ff66, inset 0 0 18px #39d9ff4a}
+#inventory #gearSlots button,#inventory #looks button{background:#182b4f;border-color:#7099d53d;min-width:0;line-height:1.1}
+#inventory #gearSlots button[aria-pressed=true],#inventory #looks button[aria-pressed=true]{background:linear-gradient(120deg,#154860,#1f3768);border-color:#59e8fd}
+#inventory #gearSlots b{margin-top:3px;font-size:13px}
+#inventory #gearSlots span{font-size:11px}
+#inventory #looks button{min-height:37px}
+#inventory #lookTitle{color:var(--ice)}
+#vitals{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0}
+.gauge{display:grid;grid-template-columns:22px 1fr auto;gap:4px 6px;align-items:center;text-align:left;font-size:13px;color:#e8f3ff}
+.gauge svg{width:22px;height:22px}
+.gauge b{font-size:14px}
+.gauge i{grid-column:1/-1;height:7px;border-radius:5px;background:#243b63;overflow:hidden}
+.gauge u{background:linear-gradient(90deg,#ef416a,#ff8789);height:100%;display:block;border-radius:5px}
+.gauge+.gauge u{background:linear-gradient(90deg,#ffad3f,#ffe369)}
+.cargoLabel{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+#modal .cargoLabel h2{margin:0}
+#packinfo{font-size:12px;color:var(--muted);letter-spacing:0;margin:0}
+#inventory #items{margin:8px 0;gap:7px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#inventory #items button.cell,#hud #belt button.cell{
+  border:1px solid color-mix(in srgb,var(--tone) 32%,#344d79);
+  background:radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--tone) 17%,#122342),#17294c 76%);
+  box-shadow:inset 0 1px 0 #a1d7ff14,0 2px 2px #00021e55;
+}
+#inventory #items button.cell{height:clamp(65px,9.65vh,85px);grid-template-rows:minmax(0,1fr) 21px;line-height:1.1;min-width:0}
+#inventory #items .cell span{font-size:12px;color:#edf6ff}
+#inventory #items .cell svg{height:clamp(31px,5.1vh,44px);width:auto;max-width:58%;margin-top:4px}
+#inventory #items .cell em{font-size:11px;color:#a5bde3;top:6px;left:7px}
+#inventory #items .cell b{font-size:12px;top:4px;right:5px;padding:2px 5px;border-radius:6px;color:var(--tone);background:#091734}
+#inventory #items button.empty,#hud #belt button.empty{background:#132343;border-color:#638ec439}
+#inventory #items .empty svg{opacity:.62;filter:saturate(.74)}
+#inventory #items .empty span,#inventory #items .empty b{color:#afc3e3}
+#inventory #items button.cell:hover,#hud #belt button.cell:hover{border-color:var(--tone)}
+#inventory #items button.chosen{background:radial-gradient(ellipse at 50% 37%,#855c32,#383453);border-color:#ffdb61;box-shadow:inset 0 0 0 1px #ffdb61,0 0 13px #ffb12127}
+.itemReadout{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:61px;padding:8px 11px;border-radius:12px;background:#15284b;border-left:3px solid #64e3fa}
+#baghint{display:flex;text-align:left;align-items:center;gap:10px;color:#c1d5f3;font-size:13px;line-height:1.28}
+#baghint svg{width:30px;height:30px;flex-shrink:0}
+#baghint b{display:block;color:#fff;font-size:14px}
+#inventory #bagSupplies #useitem{margin:0;width:auto;min-width:85px;background:#9d2753;border-color:#ff9baf;min-height:38px;flex:none;font-size:13px}
+.craftRow{display:grid;grid-template-columns:1fr 1.14fr;gap:9px}
+#inventory #bagSupplies .craftRow button{flex-direction:column;gap:5px;background:linear-gradient(115deg,#184b60,#194b61);border-color:#67eee07a;box-shadow:none;color:#acfff7;padding:8px 4px}
+#inventory #bagSupplies .craftRow button:disabled{opacity:1;border-color:#8f9db93d;color:var(--muted);background:#1c2b4c}
+.craftRow span,.craftRow i{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.craftRow i{gap:3px;font-style:normal}
+.craftRow .short{color:#ffac9c}
+.craftRow .enough{color:#97f5d8}
+.craftRow svg{width:21px;height:21px}
+#hud #belt{padding:.35em;gap:.3em;background:#0a1032c9;border:1px solid #adc3ff59;border-radius:1.06em}
+#hud #belt .cell svg{width:1.94em;height:1.94em}
+#hud #belt .cell b{padding:0 3px;background:#0e1535cd;border-radius:4px;right:2px;bottom:1px}
+#hud #belt .empty svg{opacity:.55}
+#hud :is(#quest,#location,#meters,#tools button,#radar){border-color:#90c5f960}
+#hud :is(#meters,#quest,#location){background:linear-gradient(130deg,#0e1d43ef,#0b1337e3)}
+#hud #quest svg{color:#80faff}
+#hud #meters i{box-shadow:inset 0 0 0 1px #a6deff19}
+#modal article[data-page=fabricate] #options7 .plan.chosen{border-color:#6ef2f9;background:linear-gradient(110deg,#174a69,#1d3360)}
+#options7 .material.present{box-shadow:inset 3px 0 #65e9c6}
+#options7 .material.missing{box-shadow:inset 3px 0 #ff927e}
+#options7 .material .direction13{display:block;color:#9ef2ff;font-size:12px}
+#options7 .material.missing button:disabled{color:#ffb8a6}
+#options7 .printQueue{flex-wrap:wrap}
+#options7 .printQueue progress{width:64px;height:8px;accent-color:#79fff0}
+
+@media (max-width:870px){
+  #modal #helpGrid{grid-template-columns:1fr 1fr}
+  #helpGrid>div:last-child{grid-column:1/-1}
+  #inventory #gearSlots button{font-size:12px;padding:8px 5px;gap:5px}
+  #gearSlots svg{width:22px;height:22px}
+  #inventory #looks button{font-size:11px;padding:7px 5px;gap:5px}
+  #inventory #items .cell span{font-size:11px}
+  .craftRow span{gap:5px}
+  .craftRow svg{height:17px;width:17px}
+}
+@media (max-width:740px){
+  #modal article[data-page=inventory]{width:min(96vw,520px);padding:12px}
+  #modal #closebtn{top:9px;right:10px;width:37px;height:37px}
+  .packHead{display:block;margin-bottom:9px;padding:0}
+  #modal .packHead h1.uiTitle{margin-bottom:10px;padding-right:39px}
+  #modal h1.uiTitle{font-size:21px;gap:9px}
+  #modal .uiTitle>svg{height:35px;width:35px;padding:7px;border-radius:11px}
+  #modal #bagTabs button{font-size:13px;padding-inline:6px;flex:1;gap:5px;min-height:39px}
+  #inventory #items{gap:5px}
+  #inventory #items .cell span{font-size:clamp(9px,2.78vw,12px)}
+  #inventory #items .cell b{font-size:11px;right:2px;top:2px;padding:2px 3px}
+  #inventory #items .cell em{left:4px;top:4px;font-size:10px}
+  #inventory #items .cell svg{height:33px;margin-top:10px}
+  #inventory #items button.cell{height:clamp(63px,9.2vh,76px);grid-template-rows:1fr 18px;cursor:pointer}
+  #inventory #baghint{font-size:12px;gap:6px}
+  #baghint svg{width:24px;height:24px}
+  #baghint b{font-size:13px}
+  #modal .configGrid,#modal #helpGrid{grid-template-columns:1fr;gap:8px}
+  #dressing,#bagSupplies{padding:9px}
+  #inventory #bagSupplies .craftRow button{font-size:13px}
+  .craftRow{gap:5px}
+  .craftRow span{font-size:11px;gap:4px}
+  .craftRow i{font-size:11px;gap:2px}
+  #modal .configGrid>div,#modal #helpGrid>div,.status13{padding:11px 13px}
+  #modal article:is([data-page=controls],[data-page=config],[data-page=paused],[data-page=transfer]){width:min(96vw,490px);padding:15px}
+  #modal h1.uiTitle{margin-bottom:12px}
+  .binding{min-height:38px}
+  .milestones,.milestones span{font-size:12px;gap:5px}
+  .where{font-size:14px}
+  #modal .pauseGrid button{font-size:13px;gap:6px}
+  #modal #helpMode button{font-size:13px;flex:auto;width:auto;padding-inline:7px}
+  #options7 .material .direction13{font-size:11px}
+  #modal #options7 .material{grid-template-columns:23px minmax(0,1fr) minmax(49px,auto) auto;padding:8px 5px}
+  #options7 .material button{min-height:39px}
+  #options7 .planList .plan{min-height:46px}
+}
+@media(max-width:365px){
+  #modal #bagTabs svg,.milestones svg,#baghint svg{display:none}
+  .craftRow svg{width:13px;height:13px}
+  #inventory #bagSupplies .craftRow button{font-size:12px}
+  #modal article[data-page=inventory]{padding:9px}
+  #modal .pauseGrid{grid-template-columns:1fr}
+}
+@media(min-width:741px) and (max-height:740px){
+  #modal article[data-page=inventory]{padding:12px 15px}
+  .packHead{margin-bottom:8px}
+  #dressing,#bagSupplies{padding:10px}
+  #inventory #gearSlots,#inventory #looks{gap:5px;margin-top:6px}
+  #inventory #gearSlots button,#inventory #looks button{padding-block:6px}
+  #inventory #items button.cell{height:clamp(56px,9.6vh,68px);grid-template-rows:1fr 17px}
+  #inventory #items .cell svg{height:32px}
+  #inventory .kitHelp{font-size:11px;margin-top:6px}
+  .cargoLabel{margin-top:9px}
+  #modal #inventory>.gold{margin:9px auto 3px;min-height:36px;padding:7px}
+  #inventory .itemReadout{min-height:52px}
+  #inventory .portrait{height:clamp(132px,23vh,161px)}
+}
+@media(min-width:741px) and (max-height:510px){
+  #modal article[data-page=inventory]{padding:9px}
+  #modal .packHead{position:sticky;top:-9px;padding-block:5px;z-index:2;background:#172651}
+  #modal article[data-page=inventory] #closebtn{position:sticky;float:right;top:0;right:0;margin:0 0 -45px;width:40px;height:40px}
+  #modal .packHead h1.uiTitle{font-size:20px}
+  #modal .packHead h1.uiTitle svg{width:32px;height:32px;padding:5px}
+  #inventory .portrait{height:127px}
+  #modal .configGrid {gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  #modal article,#modal button,#modal input:after {animation:none;transition:none}
+}
+
+/* O bloco de status cresce conforme o tamanho da fonte do navegador. */
+#statusGroup{display:contents}
+html:not(.touch) #statusGroup{
+  position:absolute;top:var(--edge);left:var(--edge);display:flex;gap:.56em;
+  flex-direction:column;align-items:flex-start;max-width:min(44vw,440px)
+}
+html:not(.touch) #statusGroup > *{position:static}
+html:not(.touch) #statusGroup #location{display:flex;align-items:center;gap:.75em;font-size:.94em}
+html:not(.touch) #statusGroup #clock{margin:0}
+html:not(.touch) #statusGroup #meters{border:1px solid #90c5f94a}
+html:not(.touch) #statusGroup #tools{flex-wrap:wrap;gap:.45em}
+#inventory #items button.cell {margin:0}
+#inventory .recipes13{font-size:12px;color:#c1d5f3;margin-top:11px}
+#inventory #bagSupplies .craftRow button{margin-top:6px}
+#modal #closebtn{box-sizing:border-box}
+#modal #closebtn:focus-visible{outline:2px solid #76effd;outline-offset:1px}
+#inventory #albumGrid .hiddenArt{
+  background:radial-gradient(ellipse at 50% 45%,#293a64,#122044 70%);
+}
+#albumGrid .secretArt{width:100%;isolation:isolate;position:relative;color:#a8bce2}
+.secretArt:before{
+  content:'';width:min(76%,104px);aspect-ratio:1;position:absolute;z-index:-1;
+  background:radial-gradient(circle at 50% 44%,#0c1835 0 41%,transparent 42%),linear-gradient(135deg,#4b658f,#1e325c);
+  clip-path:polygon(29% 12%,37% 8%,42% 12%,49% 2%,55% 13%,64% 12%,78% 18%,86% 31%,88% 51%,81% 61%,92% 75%,85% 81%,73% 77%,68% 84%,78% 92%,76% 96%,54% 96%,49% 90%,45% 96%,23% 96%,21% 90%,30% 84%,26% 77%,14% 82%,8% 74%,20% 61%,12% 50%,14% 31%);
+}
+#albumGrid .secretArt:after{content:'';position:absolute;bottom:2%;width:60%;height:7%;border-radius:50%;background:#07142faa;z-index:-2}
+#albumGrid button[aria-pressed=true] .secretArt{color:#9efaff}
+#inventory #albumGrid button[aria-pressed=true]{background:radial-gradient(ellipse at 50% 40%,#285470,#122043)}
+@media(max-width:740px){
+  #albumGrid img,.secretArt{height:clamp(65px,9.1vh,90px)}
+  .secretArt:before{width:auto;height:95%}
+  #albumGrid .secretArt{font-size:28px}
+  #modal #closebtn{width:40px;height:40px}
+  #inventory .recipes13,.cargoLabel #packinfo{font-size:11px}
+}
+@media(min-width:741px) and (max-height:680px){
+  #modal article:has(#fabricate[data-menu=print]:not([hidden])){padding:12px 16px;font-size:14px}
+  #options7 .printTabs{margin:7px 0}
+  #options7 .printSplit{gap:10px}
+  #options7 .planList{gap:5px}
+  #options7 .plan{padding:6px 9px}
+  #options7 .projectPane{padding:9px 12px}
+  #options7 .renderPane{height:110px}
+  #options7 .material{padding:6px 8px}
+  #options7 .planTitle{margin:4px 0}
+  #options7 .matHeader{margin:6px 0}
+  #options7 .printQueue{margin-top:6px}
+  #modal article[data-page=inventory] .recipes13{margin-top:6px}
+}
+@media(min-width:741px) and (max-height:510px){
+  #modal article[data-page=inventory]{padding:6px 10px}
+  #modal .packHead{padding:0 52px 0 0;top:-6px;margin-bottom:6px}
+  #modal #bagTabs button{min-height:32px;padding:6px 12px}
+  #modal #closebtn{margin-top:2px}
+  #inventory #packLayout{gap:8px}
+  #inventory #dressing,#inventory #bagSupplies{padding:7px;height:auto}
+  #inventory #dressing .kitHelp{display:none}
+  #inventory #items{margin:5px 0;gap:4px}
+  #inventory #items button.cell{height:46px;grid-template-rows:1fr 14px}
+  #inventory #items .cell svg{height:25px;margin-top:1px}
+  #inventory #items .cell span,#inventory #packinfo,#inventory #baghint,#inventory .recipes13{font-size:11px}
+  #inventory #baghint b{font-size:12px}
+  #inventory #gearSlots button{padding-block:4px}
+  #inventory #looks button{min-height:32px}
+  #inventory #lookTitle{margin-top:5px}
+  #inventory .gauge{font-size:12px;gap:4px;line-height:1.1}
+  #inventory .gauge svg{height:16px}
+  #inventory .gauge i{height:5px}
+  #inventory .cargoLabel{margin-top:5px}
+  #inventory .itemReadout{min-height:39px;padding:3px 6px}
+  #inventory #bagSupplies .craftRow button{margin-top:4px;padding:4px;gap:2px;font-size:13px}
+  #inventory .craftRow svg{height:17px}
+}
+@media(max-width:740px) and (max-height:700px){
+  #modal article[data-page=inventory]{padding:9px}
+  #inventory #items button.cell{height:56px;grid-template-rows:1fr 16px}
+  #inventory #items .cell svg{height:28px;margin-top:7px}
+  #inventory .itemReadout{min-height:47px;padding:5px 6px}
+}
+
+/* Mixer da 1.5 */
+.configGrid .mixer{grid-row:span 2;display:flex;flex-direction:column}
+.configGrid .mixer label.slider{flex:1;gap:1px;min-height:55px}
+.configGrid .mixer input[type=range]{flex:0 0 100%;width:100%;max-width:100%;height:26px;accent-color:var(--ice);margin:0;touch-action:pan-y}
+.configGrid .mixer output{color:#ffdb6b;font-variant-numeric:tabular-nums}
+.configGrid .mixer label:has(input:disabled){opacity:.56}
+.configGrid .mixer small{display:block;color:var(--muted);font-size:12px;text-align:left;margin-top:5px}
+.configGrid .saveOptions{grid-column:1/-1;display:flex;gap:10px;align-items:center}
+#modal .configGrid .saveOptions button{margin:0;flex:1}
+#modal .configGrid .saveOptions h2{margin:0 10px 0 0}
+@media(max-width:610px){
+  #modal .configGrid{grid-template-columns:1fr}
+  .configGrid .saveOptions{flex-direction:column;align-items:stretch}
+  #modal .configGrid .saveOptions button{flex:auto}
+  .configGrid .mixer label.slider{min-height:60px}
+}
+
+/* O traço marca o ponto em que a corrida volta a ficar disponível. */
+#meters i.winded{position:relative;background:#743655}
+#meters i.winded::after{content:"";position:absolute;top:0;bottom:0;left:var(--resume);width:2px;background:white}
+#meters i.winded b{background:#ff954a!important}
+#hud #fuel div.reserve{background:#ff7955}
+#options7 .material.processed{display:flex;align-items:center;justify-content:flex-start}
+#options7 .processed strong{margin-left:auto;color:#73f6c1;font-size:12px}
+#options7 .printQueue label{display:flex;align-items:center;gap:5px}

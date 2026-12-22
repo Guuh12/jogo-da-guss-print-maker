@@ -1,0 +1,280 @@
+/* Tela de abertura. A arte, o letreiro e a navegação se movem em planos distintos. */
+#intro {
+  isolation:isolate;
+  background:#10103b;
+  --bottom:max(env(safe-area-inset-bottom),2.7vh);
+}
+#coverArt {
+  position:absolute;
+  inset:-6px -8px;
+  --shade:linear-gradient(90deg,#09082b33,transparent 55%);
+  background:url(__COVER__) center center/cover no-repeat;
+  pointer-events:none;
+}
+#coverArt::after {content:'';position:absolute;inset:0;background:var(--shade)}
+#coverArt, #logoLayer, #menu nav {
+  transition:transform .75s cubic-bezier(.18,.75,.24,1);
+}
+#stardust {pointer-events:none}
+#stardust i {position:absolute;display:block}
+.twinkle,.spore {
+  background:currentColor;
+  border-radius:50%;
+  box-shadow:0 0 5px 1px currentColor;
+  animation:skyGlow 4s ease-in-out infinite;
+}
+.twinkle {color:#ddfaff}
+.spore {animation-name:rise;box-shadow:0 0 4px currentColor,0 0 10px 1px currentColor}
+@keyframes skyGlow {
+  0%, 100% {opacity:.05;transform:scale(.5)}
+  55% {opacity:.88;transform:scale(1.12)}
+}
+@keyframes rise {
+  0% {opacity:0;transform:translate(0,0) scale(.55)}
+  22% {opacity:.94}
+  52% {opacity:.64;transform:translate(calc(var(--drift) * -.32),calc(var(--rise) * .46))}
+  100% {opacity:0;transform:translate(var(--drift),var(--rise)) scale(.35)}
+}
+#meteor {
+  top:-2%;left:53%;height:2px;width:clamp(58px,10vw,172px);border-radius:100%;
+  background:linear-gradient(90deg,#fff 1%,#b6f9ff 9%,#a899ff96 55%,transparent);
+  filter:drop-shadow(0 0 4px #968bff);
+  animation:meteor 6.4s linear infinite 1.1s;opacity:0;
+}
+#meteor:before {
+  content:'';position:absolute;top:-1px;left:0;width:5px;height:4px;border-radius:50%;
+  background:white;box-shadow:0 0 7px 2px #7efaff;
+}
+@keyframes meteor {
+  0% {opacity:0;transform:translate(0,0) rotate(-27deg)}
+  4% {opacity:1}
+  13% {opacity:.95}
+  19%,100% {opacity:0;transform:translate(-36vw,18.35vw) rotate(-27deg)}
+}
+#menu {
+  position:absolute;
+  top:47.4%;
+  left:max(24.5%,calc(19vw + env(safe-area-inset-left)));
+  width:min(39vw,66vh);
+  transform:translate(-50%,-50%);
+  display:grid;
+  justify-items:center;
+  gap:min(1.8vw,3.4vh);
+}
+#logoLayer {width:100%;pointer-events:none}
+#logo {
+  display:block;
+  width:100%;
+  overflow:visible;
+  font:400 1em Titan;
+  filter:drop-shadow(0 .7vh .6vh #05032080);
+  animation:levitate 5.3s ease-in-out infinite;
+}
+@keyframes levitate {
+  0%,100% {transform:translateY(.36vh)}
+  50% {transform:translateY(-.58vh)}
+}
+#menu nav {
+  --space:min(1.48vh,1vw);
+  font-size:min(1.46vw,2.54vh);
+  display:grid;
+  gap:var(--space);
+  width:74%;
+  transition-duration:.55s;
+}
+.saveActions,.utilities {display:grid;gap:var(--space)}
+.utilities {grid-template-columns:repeat(2,minmax(0,1fr))}
+#menu button {
+  font-weight:900;
+  border-radius:.88em;
+  padding:0 .54em;
+  height:2.77em;
+  gap:.58em;
+  white-space:nowrap;
+  transition:transform .2s, box-shadow .2s, border-color .2s, filter .2s;
+}
+#menu button:not(.gold), #corner button, #intro footer {
+  background:linear-gradient(120deg,#252959d9,#131947c9 70%);
+  border:1.4px solid #abbdff80;
+  box-shadow:inset 0 1px 1px #b2e9ff25,0 3px 0 #0d1036c9,0 6px 12px #05082235;
+  -webkit-backdrop-filter:blur(5px);
+  backdrop-filter:blur(5px);
+}
+#menu button:not(.gold) svg {color:#a5f5ff;stroke-width:2.05}
+#menu .utilities button {font-size:.92em;height:2.85em;gap:.44em}
+#menu #newGame svg {color:#ffdb86}
+#menu #loadGame small {display:inline;font-size:.8em;letter-spacing:.02em;color:#bed3ff}
+#menu #start {
+  font:400 1.39em Titan;
+  border:2px solid #fff496;
+  border-radius:.73em;
+  height:2.48em;
+  padding:0 .44em;
+  gap:.48em;
+  margin-bottom:.18em;
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(#fff287,#ffdb31 44%,#ffaf13);
+}
+#start svg {width:.92em;filter:drop-shadow(0 1px 0 #fff075)}
+#start:after {
+  content:'';
+  position:absolute;
+  pointer-events:none;
+  inset:-15% auto -15% 0;
+  width:36%;
+  background:linear-gradient(90deg,transparent,#fff9 52%,#fff4 54%,transparent);
+  animation:sweep 4.9s ease-in-out infinite;
+}
+@keyframes sweep {
+  0%,67% {transform:translateX(-145%) skewX(-24deg)}
+  90%,100% {transform:translateX(350%) skewX(-24deg)}
+}
+#menu #showCollection {
+  justify-self:center;
+  margin-top:.27em;
+  padding:0 1em;
+  font-size:.87em;
+  border-radius:2em;
+  height:2.76em;
+  border-color:#efc48188;
+  background:linear-gradient(130deg,#302250de,#1a1948ce);
+  box-shadow:inset 0 1px 2px #fff1ad14,0 3px 9px #12102aa8;
+  color:#fff4cd;
+}
+#menu #showCollection svg {color:#ffcf5f;width:1.4em;height:1.4em}
+#figureCount {
+  background:#15152ece;
+  border:1px solid #ffd6744f;
+  color:#ffda65;
+  padding:.22em .53em;
+  border-radius:2em;
+  font-size:.92em;
+  font-variant-numeric:tabular-nums;
+}
+#intro footer {
+  position:absolute;
+  left:max(2.2vw,env(safe-area-inset-left),14px);
+  bottom:var(--bottom);
+  display:flex;
+  gap:.55em;
+  align-items:center;
+  border-radius:2em;
+  background:#101537a8;
+  border:1px solid #a6c3ff47;
+  box-shadow:inset 0 1px 0 #c5f1ff12;
+  padding:.46em 1em .46em .68em;
+  color:#e2e7ff;
+  font-size:clamp(11px,.94vw,17px);
+  letter-spacing:.015em;
+}
+#intro footer b {color:#8df1ff}
+#intro footer svg {width:1.65em;height:1.65em}
+#corner {
+  right:max(2.2vw,env(safe-area-inset-right),14px);
+  top:max(3.4vh,env(safe-area-inset-top),12px);
+  align-items:center;
+}
+#corner #sound[aria-pressed=true] {color:#99f6ff;border-color:#79e3ffac}
+#corner #sound[aria-pressed=false] {color:#ffc46c;border-color:#ffbc66;background:#332040ed}
+#soundFeedback:not(:empty) {
+  position:absolute;
+  top:calc(100% + 9px);right:0;
+  border-radius:2em;
+  background:#101337ed;
+  white-space:nowrap;
+  box-shadow:0 3px 10px #080c2340;
+  padding:6px 13px;
+  font-size:13px;
+  animation:pop .2s ease-out;
+}
+#soundFeedback:empty {display:none}
+@media(hover:hover) {
+  #intro #menu button:hover,#corner button:hover {
+    transform:scale(1.03);
+    filter:brightness(1.09);
+  }
+  #intro #menu button:not(.gold):hover,#corner button:hover {
+    --lit:#7af5ff;
+    border-color:var(--lit);
+    box-shadow:inset 0 1px 12px #7efbff14,0 0 14px color-mix(in srgb,var(--lit) 34%,transparent),0 3px 0 #101432;
+  }
+  #intro #menu :is(#newGame,#showCollection):hover {--lit:#ffb65d}
+}
+#intro #menu button:active,#corner button:active {transform:scale(.97);filter:brightness(.96)}
+#resetInfo {color:#90f9ff;background:#1217349c;border-radius:.8em;padding:.6em;margin-bottom:1em;font-size:.89em}
+#reset #erase {background:#793752;border-color:#ff9678}
+#reset #keepCopy {font-size:.9em}
+#inventory[data-preview] :is(#bagTabs,#gameHint),#inventory:not([data-preview]) #menuHint {display:none}
+#inventory[data-preview] #albumDetail {position:sticky;top:0;z-index:1}
+
+@media(max-aspect-ratio: 3/2) {
+  #coverArt {background-position:51% center}
+  #menu {width:47vw;left:26%;gap:3vh}
+  #menu nav {font-size:min(1.96vw,2.55vh);width:81%;--space:1.44vh}
+}
+@media(max-aspect-ratio: 1/1) {
+  #coverArt {
+    background-size:auto 75%;
+    background-position:87% 0;
+    --shade:linear-gradient(0deg,#10103b 25%,#12113bc2 35%,transparent 61%);
+  }
+  #meteor {left:40%}
+  #menu {
+    width:min(85vw,48vh);
+    top:auto;bottom:max(8.9vh,calc(env(safe-area-inset-bottom) + 38px));left:50%;
+    transform:translateX(-50%);gap:2vh;
+  }
+  #menu nav {font-size:min(4.15vw,2.13vh);width:100%;--space:1.33vh}
+  #menu button {height:2.88em}
+  #menu .utilities button {height:3.05em}
+  #menu #showCollection {height:2.95em}
+  #intro footer {font-size:clamp(10px,1.47vh,15px)}
+  #corner button.circle {width:40px;height:40px;font-size:14px}
+}
+@media(min-aspect-ratio: 51/100) and (max-aspect-ratio: 1/1) {
+  #coverArt {
+    background-size:auto 64%;
+    --shade:linear-gradient(0deg,#10103b 36%,#12113baf 43%,transparent 64%);
+  }
+}
+@media(min-aspect-ratio: 1/1) and (max-height:560px) and (orientation:landscape) {
+  #menu {top:45%;left:max(25%,calc(21vw + env(safe-area-inset-left)));gap:1.7vh;width:min(45vw,77vh)}
+  #menu nav {width:100%;font-size:clamp(12px,3.55vh,17px);--space:1.9vh}
+  #logoLayer {width:min(100%,53vh)}
+  .saveActions {grid-template-columns: .83fr 1.4fr}
+  #menu .saveActions button {font-size:min(.89em,1.96vw);padding:0 .25em;gap:.32em;height:3.18em}
+  #menu #showCollection {height:3em;margin-top:0}
+  #menu #start {font-size:min(1.39em,3.52vw)}
+  #menu button:not(.gold) {min-height:36px}
+  #intro footer {font-size:10px;padding:.22em .86em .22em .56em}
+  #corner button.circle {width:38px;height:38px;font-size:14px}
+  #corner {gap:7px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:560px) and (max-aspect-ratio: 27/20) and (orientation:landscape) {
+  #menu {width:48vw;left:26%;gap:1.3vh}
+  #menu nav {font-size:2.45vw}
+  #menu button:not(.gold) {min-height:30px}
+  #menu .saveActions svg {display:none}
+  #menu .saveActions button {font-size:2.36vw}
+}
+@media(max-height:355px) and (orientation:landscape) {
+  #logoLayer {width:45vh}
+  #menu nav {--space:1.45vh}
+  #menu button:not(.gold) {min-height:33px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #intro *,#intro #start:after,#corner * {animation:none!important;transition:none!important}
+  #stardust {display:none}
+  #intro #menu button:hover,#corner button:hover {transform:none}
+}
+
+
+/* Em telas de toque, mantemos a transparência sem recalcular o fundo a cada quadro. */
+@media(pointer:coarse) {
+  #menu button:not(.gold), #corner button, #intro footer, #hud .circle, #hud #quest, #hud #location {
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+}
+#intro[inert] * , #intro[inert] #start::after { animation-play-state:paused }
