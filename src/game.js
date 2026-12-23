@@ -1,4 +1,4 @@
-import { exportFile, onBack } from './platform/android.js'
+import { exportFile, onBack, worldFiles } from './platform/android.js'
 import { interfacePanels } from './ui/Interface.js'
 import { newStory, total, objective, has } from './story/StoryData.js'
 import { sites, encounter } from './story/Ruins.js'
@@ -7,11 +7,12 @@ import { cinema } from './story/Cinema.js'
 import { journal } from './story/Journal.js'
 import { Resolution } from './graphics/Resolution.js'
 import { mainMenu } from './ui/MainMenu.js'
+import { worldCards } from './ui/Worlds.js'
 import { collectionBook, lookbook } from './collection/Lookbook.js'
 import { Vehicles } from './vehicles/Vehicles.js'
 import { CameraRig } from './graphics/CameraRig.js'
 import { footsteps } from './graphics/Effects.js'
-import { SaveSystem, importSave, exportSave, MAX_BYTES } from './core/SaveSystem.js'
+import { SaveSystem, importSave, exportSave, saveName, MAX_BYTES } from './core/SaveSystem.js'
 import { version, GAME_VERSION } from './core/version.js'
 import { maker } from './workshop/maker.js'
 import { restore } from './core/workshopState.js'
@@ -66,7 +67,7 @@ function resetVisuals() {
   trail.reset()
   Object.assign(motion, { vx: 0, vz: 0, airPose: 0, blocked: false, sprinting: false, bank: 0, launch: 0, impact: 0, justLanded: false })
 }
-const saves = new SaveSystem()
+const saves = new SaveSystem(undefined, worldFiles)
 const SET = 'guss.makerverse.prefs'
 let iconTimer, importRequest = 0
 function read(key) {
@@ -161,7 +162,7 @@ function save(automatic = false) {
   }
 }
 const audio = gameAudio(settings,station)
-let charts, imported, reaching = 0
+let charts, imported, importedName = '', doomed = null, reaching = 0
 function chord(...args) { audio.chord(...args) }
 for(const event of ['pointerdown','keydown','click'])
   document.addEventListener(event,audio.unlock,{capture:true,passive:true})
@@ -206,7 +207,6 @@ function sync() {
   $('sound').setAttribute('aria-pressed', settings.sound)
   $('sound').setAttribute('aria-label', settings.sound ? 'Som ligado' : 'Som desligado')
   menu.update()
-  show('new', !!saved)
 }
 sync()
 $('sound').onclick = $('checksound').onchange = () => {
@@ -254,6 +254,27 @@ function clearInput() {
   select('#stick div').style.transform = ''
 }
 const updatePanels=interfacePanels()
+const listWorlds = worldCards($('worldList'), {
+  play(slot) {
+    if (game && slot === saves.slot) { stack = []; panel(); return }
+    save()
+    saves.select(slot)
+    saved = saves.load()
+    start(false)
+  },
+  create(slot) {
+    save()
+    saves.select(slot)
+    start(true)
+  },
+  rename: (slot, name) => saves.rename(slot, name),
+  erase(slot) {
+    doomed = saves.read(slot)
+    if (!doomed) return
+    openPanel('reset')
+    $('resetInfo').textContent = doomed.name
+  },
+})
 function panel() {
   if(!active()) audio.pause()
   const name = stack.at(-1)
@@ -264,6 +285,7 @@ function panel() {
   $('modal').querySelector('article').scrollTop = 0
   sync()
   if (!name && game) $('view').focus({ preventScroll: true })
+  if (name === 'worlds') listWorlds(saves.list(), saves.slot, game)
   updatePanels(name, saved, touch())
 }
 function openPanel(name) {
@@ -325,19 +347,19 @@ $('modal').onclick = (e) => {
   if (e.target === $('modal')) back()
 }
 $('radar').onclick = () => openPanel('chart')
-$('download').onclick = async () => {
-  if (!saved) return
+async function exportWorld(world, notice) {
+  if (!world) return
   try {
     await exportFile(
-      'GUSS-Partida-' + GAME_VERSION + '.json',
-      exportSave({ ...defaults(), ...saved }),
+      'GUSS-' + world.name.replace(/[^\p{L}\p{N}]+/gu, '-') + '-' + GAME_VERSION + '.json',
+      exportSave({ ...defaults(), ...world.progress }, true, world.name),
     )
   } catch {
-    // O botão existe em Salvamentos e na confirmação de Novo jogo.
-    for (const id of ['checkfile', 'resetInfo'])
-      $(id).textContent = 'Não foi possível exportar a partida. Tente outra pasta.'
+    $(notice).textContent = 'Não foi possível exportar a partida. Tente outra pasta.'
   }
 }
+$('download').onclick = () => exportWorld(saves.read(saves.slot), 'checkfile')
+$('keepCopy').onclick = () => exportWorld(doomed, 'resetInfo')
 $('upload').onclick = () => {
   $('loadfile').value = ''
   $('loadfile').click()
@@ -350,16 +372,20 @@ $('loadfile').onchange = async () => {
   show('confirmLoad', false)
   try {
     if (file.size > MAX_BYTES) throw Error()
-    const progress = importSave(await file.text())
+    const raw = await file.text()
+    const progress = importSave(raw)
     if (request !== importRequest || stack.at(-1) !== 'transfer') return
     imported = progress
+    importedName = saveName(raw)
+    const spare = saves.free()
     $('checkfile').textContent =
       progress.stars.length +
       ' de 3 estrelas e ' +
       kinds(progress) +
       ' de 6 materiais. ' + (progress.maker?.figures?.length ?? 0) + ' de 10 miniaturas.' +
       (progress.story ? ' Nave com '+total(progress.story.installed)+'/5 peças.' : '') +
-      (saved ? ' Ao confirmar, você substituirá a partida atual.' : '')
+      (spare >= 0 ? ' A partida vai para um espaço vazio e não apaga nada.'
+        : ' Os três espaços estão ocupados. Ao confirmar, você substituirá o mundo “' + saves.read(saves.slot).name + '”.')
     show('confirmLoad', true)
   } catch {
     if (request !== importRequest) return
@@ -368,22 +394,40 @@ $('loadfile').onchange = async () => {
 }
 $('confirmLoad').onclick = () => {
   if (imported) {
+    const spare = saves.free()
+    if (spare >= 0) saves.select(spare)
     saved = imported
     imported = null
     start(false)
+    if (importedName) saves.rename(saves.slot, importedName)
     toast('Partida importada')
   }
 }
-$('new').onclick = () => openPanel('reset')
-$('erase').onclick = () => start(true)
-$('homebtn').onclick = () => {
-  save()
+function leave(next = []) {
   game = false
-  stack = []
+  stack = next
   panel()
   show('hud', false)
   show('intro', true)
   show('corner', true)
+}
+$('erase').onclick = () => {
+  if (!doomed) return
+  const { slot } = doomed
+  if (!saves.remove(slot)) {
+    $('resetInfo').textContent = 'Não foi possível apagar este mundo.'
+    return
+  }
+  doomed = null
+  if (slot !== saves.slot) return back()
+  // O mundo aberto deixou de existir. Sai sem salvar, para não recriá-lo.
+  game = false
+  saved = saves.load()
+  leave(['worlds'])
+}
+$('homebtn').onclick = () => {
+  save()
+  leave()
 }
 $('prompt').onclick = () => interact()
 function toast(str, seconds = 3) {
@@ -1046,6 +1090,13 @@ function draw(dt = 0) {
   map.visibility.update(camera, settings.quality)
   renderer.render(scene, camera)
 }
+// O menu espera a leitura dos arquivos: começar um mundo antes dela poderia
+// gravar por cima de uma partida que o Android acabou de devolver.
+$('intro').inert = true
+worldFiles.read().then((copies) => {
+  if (saves.restore(copies) && !saved) saved = saves.load()
+  sync()
+}).finally(() => { $('intro').inert = stack.length > 0 })
 const autoSave = () => save(true)
 let previous = performance.now()
 function frame(now) {

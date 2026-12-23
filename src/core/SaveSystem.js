@@ -5,10 +5,14 @@ import { GAME_VERSION, version } from './version.js'
 import { validate } from '../inventory/survival.js'
 import { pickups, kinds } from '../world/expedition.js'
 
-export const SAVE_KEY = 'guss.makerverse.save.v' + GAME_VERSION
+// As chaves não mudam com a versão. O Mundo 1 também lê as partidas antigas.
+export const WORLDS = 3
+export const SAVE_KEY = 'guss.makerverse.mundo1'
+const keyOf = slot => 'guss.makerverse.mundo' + (slot + 1)
+const ACTIVE = 'guss.makerverse.mundo-atual'
 export const MAX_BYTES = 256 * 1024
-const BACKUP = SAVE_KEY + '.backup'
 const LEGACY = [
+  '1.6.1','1.6.1.backup',
   '1.6','1.6.backup',
   '1.5','1.5.backup',
   '1.4','1.4.backup',
@@ -29,9 +33,15 @@ function checksum(data) {
   return (hash >>> 0).toString(16).padStart(8, '0')
 }
 
-export function exportSave(progress, pretty = true) {
+const cleanName = name => typeof name === 'string' ? name.replace(/\s+/g, ' ').trim().slice(0, 20) : ''
+// O nome do mundo fica fora do progresso e não entra na soma de verificação.
+export function saveName(raw) {
+  try { return cleanName(JSON.parse(raw).name) } catch { return '' }
+}
+
+export function exportSave(progress, pretty = true, name = '') {
   const file = {
-    game: GAME, version, gameVersion: GAME_VERSION, formatVersion: 1,
+    game: GAME, name: cleanName(name) || undefined, version, gameVersion: GAME_VERSION, formatVersion: 1,
     savedAt: new Date().toISOString(), checksum: checksum(progress), progress,
   }
   return JSON.stringify(file, null, pretty ? 2 : 0)
@@ -111,21 +121,32 @@ export function importSave(raw) {
 
 // O relógio avança só enquanto o jogador controla o personagem.
 // Salvamentos por evento não alteram o prazo do próximo automático.
+// files recebe uma cópia de cada gravação: write(mundo, texto) e remove(mundo).
 export class SaveSystem {
   elapsed = 0
   recovered = false
-  constructor(storage = () => globalThis.localStorage) {
+  slot = 0
+  constructor(storage = () => globalThis.localStorage, files = null) {
     this.storage = storage
+    this.files = files
+    try {
+      const slot = Number(storage().getItem(ACTIVE))
+      if (Number.isInteger(slot) && slot >= 0 && slot < WORLDS) this.slot = slot
+    } catch { /* sem armazenamento, segue no Mundo 1 */ }
   }
 
-  load() {
-    for (const key of [SAVE_KEY, BACKUP, ...LEGACY]) {
+  read(slot) {
+    const key = keyOf(slot)
+    for (const name of [key, key + '.backup', ...(slot ? [] : LEGACY)]) {
       try {
-        const raw = this.storage().getItem(key)
+        const raw = this.storage().getItem(name)
         if (!raw) continue
         const progress = importSave(raw)
-        this.recovered = key === BACKUP
-        return progress
+        return {
+          slot, progress, recovered: name === key + '.backup',
+          name: saveName(raw) || 'Mundo ' + (slot + 1),
+          savedAt: Date.parse(JSON.parse(raw).savedAt) || 0,
+        }
       } catch {
         // Tenta a próxima cópia sem sobrescrever dados válidos.
       }
@@ -133,22 +154,88 @@ export class SaveSystem {
     return null
   }
 
+  list() {
+    return Array.from({ length: WORLDS }, (_, slot) => this.read(slot))
+  }
+
+  // Primeiro espaço vazio, ou -1.
+  free() {
+    return this.list().indexOf(null)
+  }
+
+  select(slot) {
+    this.slot = slot
+    try { this.storage().setItem(ACTIVE, String(slot)) } catch { /* vale até fechar o jogo */ }
+  }
+
+  // Sem partida no mundo atual, passa para o jogado mais recentemente.
+  load() {
+    let world = this.read(this.slot)
+    if (!world) {
+      world = this.list().filter(Boolean).sort((a, b) => b.savedAt - a.savedAt)[0]
+      this.select(world?.slot ?? 0)
+    }
+    this.recovered = !!world?.recovered
+    return world?.progress ?? null
+  }
+
   commit(progress) {
     try {
-      const store = this.storage()
-      const next = exportSave(progress, false)
+      const store = this.storage(), key = keyOf(this.slot)
+      const old = store.getItem(key)
+      let valid = false
+      try { importSave(old); valid = true } catch { /* mantém o backup */ }
+      const next = exportSave(progress, false, saveName(old) || saveName(store.getItem(key + '.backup')))
       importSave(next)
-      const old = store.getItem(SAVE_KEY)
-      if (old) {
-        let valid = false
-        try { importSave(old); valid = true } catch { /* mantém o backup */ }
-        if (valid) store.setItem(BACKUP, old)
-      }
-      store.setItem(SAVE_KEY, next)
-      return store.getItem(SAVE_KEY) === next
+      if (valid) store.setItem(key + '.backup', old)
+      store.setItem(key, next)
+      if (store.getItem(key) !== next) return false
+      this.files?.write(this.slot, next)
+      return true
     } catch {
       return false
     }
+  }
+
+  rename(slot, name) {
+    const world = this.read(slot)
+    if (!world) return false
+    try {
+      const data = JSON.parse(exportSave(world.progress, false, name))
+      if (world.savedAt) data.savedAt = new Date(world.savedAt).toISOString()
+      const next = JSON.stringify(data)
+      this.storage().setItem(keyOf(slot), next)
+      this.files?.write(slot, next)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  remove(slot) {
+    try {
+      const store = this.storage(), key = keyOf(slot)
+      for (const name of [key, key + '.backup', ...(slot ? [] : LEGACY)]) store.removeItem(name)
+      this.files?.remove(slot)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  // Depois de reinstalar o app, os arquivos voltam pelo backup do Android.
+  // Só preenche espaços vazios: a gravação local é sempre a mais nova.
+  restore(copies) {
+    let restored = 0
+    for (const { slot, text } of copies) {
+      if (!Number.isInteger(slot) || slot < 0 || slot >= WORLDS || this.read(slot)) continue
+      try {
+        importSave(text)
+        this.storage().setItem(keyOf(slot), text)
+        restored++
+      } catch { /* arquivo inválido */ }
+    }
+    return restored
   }
 
   advance(milliseconds, save) {

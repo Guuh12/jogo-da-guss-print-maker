@@ -5,7 +5,6 @@ export function menuStatus(progress) {
   return {
     primary: progress ? 'Continuar' : 'Iniciar Aventura',
     count: found + '/' + figures.length,
-    summary: (progress?.stars?.length ?? 0) + '/3 estrelas  •  ' + found + '/' + figures.length + ' miniaturas',
   }
 }
 
@@ -48,10 +47,11 @@ export function mainMenu({ getProgress, start, open, reduced }) {
   sky(el('stardust'))
   let timer
   function update() {
-    const {primary, count, summary} = menuStatus(getProgress())
+    const {primary, count} = menuStatus(getProgress())
     el('start').querySelector('span').textContent = primary
     el('figureCount').textContent = count
-    el('resetInfo').textContent = summary
+    el('newGame').querySelector('span').textContent = getProgress() ? 'Meus mundos' : 'Novo Jogo'
+    el('newGame').querySelector('use').setAttribute('href', getProgress() ? '#planet' : '#newIcon')
   }
   function soundNotice(enabled) {
     const label = el('soundFeedback')
@@ -60,13 +60,12 @@ export function mainMenu({ getProgress, start, open, reduced }) {
     timer = setTimeout(() => { label.textContent = '' }, 1550)
   }
   el('start').onclick = () => start(false)
-  el('newGame').onclick = () => getProgress() ? open('reset') : start(true)
+  el('newGame').onclick = () => getProgress() ? open('worlds') : start(true)
   el('loadGame').onclick = () => {
     open('transfer')
     el('upload').click()
   }
   el('showCollection').onclick = () => open('inventory')
-  el('keepCopy').onclick = () => el('download').click()
 
   // CSS interpola os alvos sem um segundo loop de animação no menu.
   function move(x, y) {

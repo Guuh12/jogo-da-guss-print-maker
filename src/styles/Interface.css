@@ -40,8 +40,6 @@
 #storage{color:#a1ebd3;opacity:1;margin:17px 0 0;font-size:12px}
 #storage.failed{color:#ff9c8b}
 #modal .configGrid button,#modal #transfer button:not(.gold){margin-top:12px}
-#modal .configGrid #new{color:#ffbaa6;border-color:#f996875e;background:#3a2b4c}
-#modal #new svg{color:inherit}
 .configGrid label{font-size:14px;color:#edf5ff;min-height:44px;gap:6px;padding:6px 0}
 .configGrid label:last-of-type{border:0}
 .configGrid select{max-width:72%;background:#1f315b;border:1px solid #608acb80;padding:7px}
@@ -326,6 +324,38 @@ html:not(.touch) #statusGroup #tools{flex-wrap:wrap;gap:.45em}
   #modal .configGrid .saveOptions button{flex:auto}
   .configGrid .mixer label.slider{min-height:60px}
 }
+
+/* Meus mundos */
+#modal article[data-page=worlds]{width:min(900px,96vw);padding:24px;font-size:15px}
+#worldList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.world{display:flex;flex-direction:column;gap:9px;min-height:206px;border:1px solid var(--stroke);background:linear-gradient(135deg,#132244,#0c1836);border-radius:17px;padding:14px;text-align:left}
+.world.current{border-color:#5bf0f7a8;background:linear-gradient(135deg,#17405f,#0f2044)}
+.world.empty{align-items:center;justify-content:center;border-style:dashed;color:var(--muted)}
+.world input{width:100%;max-width:100%;box-sizing:border-box;font:900 17px Nunito,sans-serif;color:#fff;background:#0a153180;border:1px solid #7fb2e640;border-radius:10px;padding:8px 10px;user-select:text;-webkit-user-select:text}
+.world span,.world small{display:flex;align-items:center;gap:7px;font-size:13px;line-height:1.25;color:#dbe8fb;letter-spacing:0;margin:0}
+.world small{font-size:12px;color:var(--muted)}
+.world span svg{width:18px;height:18px;flex:none;color:var(--ice)}
+.world div{display:flex;gap:8px;margin-top:auto}
+#modal .world button{margin:0;min-height:44px;padding:8px;font-size:15px;box-shadow:0 3px 0 #07112b;width:auto;flex:1}
+#modal .world .erase{flex:none;color:#ffbaa6;border-color:#f996875e;background:#3a2b4c;font-size:13px;padding-inline:12px}
+#modal .world.empty button{flex:none;padding-inline:18px}
+#modal #worlds>.gold{max-width:270px;min-height:44px;margin:18px auto 4px;padding:.7em;font-size:16px}
+@media(max-width:740px){
+  #modal article[data-page=worlds]{width:min(96vw,490px);padding:15px}
+  #worldList{grid-template-columns:1fr;gap:9px}
+  .world{min-height:0}
+  .world.empty{min-height:84px}
+}
+
+/* Política de Privacidade */
+#modal article[data-page=privacy]{width:min(640px,96vw);padding:24px;font-size:14px}
+#privacy{text-align:left;line-height:1.5;color:#dbe8fb}
+#modal #privacy h2{margin:18px 0 6px}
+#modal #privacy p{display:block;margin:0 0 10px;padding:0;border:0;overflow-wrap:anywhere}
+#privacy b{color:#fff}
+#privacy a{color:var(--ice)}
+#privacy code{font-size:.92em;color:#ffdf87}
+#modal #privacy>.gold{max-width:270px;min-height:44px;margin:18px auto 4px;padding:.7em;font-size:16px}
 
 /* O traço marca o ponto em que a corrida volta a ficar disponível. */
 #meters i.winded{position:relative;background:#743655}

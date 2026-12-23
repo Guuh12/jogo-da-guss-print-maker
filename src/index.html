@@ -14,6 +14,8 @@
 <symbol id="ship13" viewBox="0 0 24 24"><path d="M7 11Q10 3 21 3Q21 13 13 17L7 11ZM8 10H4L1 15l6-1M14 16v5l-5 2 1-6M6 18l-3 3"/><circle cx="15" cy="9" r="2"/></symbol>
 <symbol id="save13" viewBox="0 0 24 24"><path d="M3 4Q3 3 4 3H17L21 7V20Q21 21 20 21H4Q3 21 3 20ZM7 3V9H16V3M7 21V14H17V21"/></symbol>
 <symbol id="phone13" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6q0 8-8 11-8-3-8-11V5zM8.5 12l2.5 2.5 4.5-5"/></symbol>
+<symbol id="planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M17.5 8.5c3.5-1.5 5.5-1.7 5.8-.7.7 2.3-20.2 11.3-22.3 9-.8-1 1.2-2.9 5-5"/></symbol>
 <symbol id="newIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M12 7.8v8.4M7.8 12h8.4"/></symbol>
 <symbol id="loadIcon" viewBox="0 0 24 24"><path d="M2 17V6q0-2 2-2h5l3 3h7q2 0 2 2v1M2 18l2-6q.4-1.2 2-1.2h14q2.6 0 1.8 2.5l-1.7 5q-.4 1.7-2.4 1.7H4q-2 0-2-2z"/></symbol>
 <symbol id="cubeIcon" viewBox="0 0 26 26"><path d="M12 2 22 7.5V19l-10 5-10-5V7.5Z" stroke-linejoin="round" fill="#ffa618" fill-opacity=".22"/><path d="m2.5 7.7 9.5 5 9.5-5M12 13v10M7 5.1l10 5.2v4"/><path d="M22.3 0q.4 3.4 3.7 3.8-3.3.5-3.7 4.2Q22 4.2 18 3.8q4-.4 4.3-3.8Z" fill="#fff" stroke="none"/></symbol>
@@ -64,7 +66,7 @@
       <nav aria-label="Menu inicial">
         <button class="gold" id="start"><svg aria-hidden="true"><use href="#play"/></svg><span>Iniciar Aventura</span></button>
         <div class="saveActions">
-          <button id="newGame"><svg aria-hidden="true"><use href="#newIcon"/></svg>Novo Jogo</button>
+          <button id="newGame"><svg aria-hidden="true"><use href="#newIcon"/></svg><span>Novo Jogo</span></button>
           <button id="loadGame"><svg aria-hidden="true"><use href="#loadIcon"/></svg><span>Carregar Save <small>(.JSON)</small></span></button>
         </div>
         <div class="utilities">
@@ -152,18 +154,31 @@
           </div>
           <div class="saveOptions"><h2><svg aria-hidden="true"><use href="#save13"/></svg>Partida</h2>
             <button data-show="transfer"><svg aria-hidden="true"><use href="#loadIcon"/></svg>Importar ou exportar</button>
-            <button id="new" hidden><svg aria-hidden="true"><use href="#restart"/></svg>Nova partida</button>
+            <button data-show="worlds"><svg aria-hidden="true"><use href="#planet"/></svg>Meus mundos</button>
+          </div>
+          <div class="saveOptions"><h2><svg aria-hidden="true"><use href="#shield"/></svg>Sobre</h2>
+            <button data-show="privacy">Política de Privacidade</button>
           </div>
         </div>
         <button class="gold back">Voltar</button>
       </section>
+      <section id="privacy" hidden>
+        <h1 class="uiTitle"><svg aria-hidden="true"><use href="#shield"/></svg>Política de Privacidade</h1>
+        <!-- PRIVACIDADE -->
+        <button class="gold back">Voltar</button>
+      </section>
       <section id="reset" hidden>
-        <h1>Novo jogo?</h1>
+        <h1>Apagar mundo?</h1>
         <div id="resetInfo"></div>
-        Ao recomeçar, você substituirá a partida atual e perderá os itens, as construções e as miniaturas encontradas.
+        Você perderá a história, os itens, as construções e as miniaturas deste mundo. Os outros mundos continuam salvos.
         <button id="keepCopy">Exportar cópia em JSON</button>
-        <button id="erase">Recomeçar do zero</button>
+        <button id="erase">Apagar este mundo</button>
         <button class="gold back">Cancelar</button>
+      </section>
+      <section id="worlds" hidden>
+        <h1 class="uiTitle"><svg aria-hidden="true"><use href="#planet"/></svg>Meus mundos</h1>
+        <div id="worldList"></div>
+        <button class="gold back">Voltar</button>
       </section>
       <section id="paused" hidden>
         <h1 class="uiTitle"><svg aria-hidden="true"><use href="#pause"/></svg>Jogo pausado</h1>

@@ -6,7 +6,11 @@ Os históricos das versões 1.0 a 1.6 mais abaixo são da época em que o jogo e
 
 ## Como manter sua partida
 
-A partida fica salva no aparelho e é apagada se o app for desinstalado. Para trocar de celular ou trazer uma partida da versão de navegador, abra a pausa e escolha **Salvamentos** e **Exportar partida (.JSON)**. No outro aparelho, escolha **Carregar Save (.JSON)** no menu, selecione o arquivo, confira o resumo e toque em **Usar partida importada**.
+O jogo guarda até **três mundos**, cada um com sua história, base e mochila. Abra **Meus mundos** no menu inicial ou em **Opções** para criar, renomear, trocar ou apagar. **Continuar** abre o último mundo jogado.
+
+Os mundos ficam no aparelho. Se o backup do Android estiver ativado, o sistema também guarda uma cópia na conta Google do jogador e a devolve ao reinstalar o app ou trocar de celular. Esse backup costuma ocorrer uma vez por dia, então o progresso mais recente pode não estar nele.
+
+Para levar uma partida na hora, abra a pausa e escolha **Salvamentos** e **Exportar partida (.JSON)**. No outro aparelho, escolha **Carregar Save (.JSON)** no menu, selecione o arquivo, confira o resumo e toque em **Usar partida importada**. Ela vai para um espaço vazio. Se os três estiverem ocupados, substitui o mundo atual.
 
 ## Expansão da 1.6.1
 
@@ -161,7 +165,7 @@ Para continuar uma partida da 1.5, da 1.4, da 1.3, da 1.2, da 1.1, da 1.0 ou da 
 A capa PNG e o letreiro SVG são os mesmos do arquivo original. O selo identifica a edição 1.6.1 do Modo História.
 
 - **Iniciar Aventura** aparece se nenhuma gravação válida for encontrada. **Continuar** retoma uma partida disponível, inclusive a cópia de segurança quando necessário.
-- **Novo Jogo** permite salvar uma cópia do progresso atual em JSON antes de confirmar a substituição. Sem partida anterior, o jogo começa de imediato.
+- **Novo Jogo** começa de imediato quando não há partida. Depois disso, o botão passa a ser **Meus mundos**. Apagar um mundo pede confirmação e permite exportar uma cópia antes.
 - **Carregar Save (.JSON)** abre o seletor de arquivos. Escolha o backup, confira o resumo e confirme a importação. Se o navegador abrir somente a janela de transferência, toque em **Importar arquivo JSON**.
 - **Coleção Guss3D** mostra a quantidade encontrada e as pistas. O menu permite consultar a coleção mesmo antes de iniciar uma partida. Para mudar a seleção da prateleira, abra a mochila no jogo.
 - **Controles** e **Opções** mantêm os atalhos e as preferências do jogo. O botão de som reflete o estado do áudio e usa a mesma preferência salva de Opções.
@@ -245,7 +249,7 @@ Os cinco petiscos novos ficam no menu Pets. A erva solar continua na mochila e t
 Abra a pausa com Esc ou o botão de pausa e escolha **Salvamentos**. Também há acesso nas opções iniciais. Exporte o JSON antes de trocar de aparelho ou desinstalar o app. O jogo não envia partidas a um servidor.
 
 - O relógio conta 120 segundos de jogo ativo, sem contar menus ou o avanço de tempo da cama. O ícone de disquete com “Salvo” confirma o automático. Operações como coleta, construção, impressão concluída, pausa e saída também gravam o progresso.
-- Cada edição usa uma chave local separada. O sistema tenta carregar a cópia principal, depois o backup da gravação anterior e em seguida as chaves da 1.5, da 1.4, da 1.3, da 1.2, da 1.1, da 1.0, da 0.9.1, da edição Veículos e das séries 0.9, 0.8 e 0.7, se disponíveis na origem atual. Se o navegador bloquear a gravação, exporte manualmente antes de sair.
+- Cada mundo usa uma chave local própria, que não muda com a versão. O sistema tenta carregar a cópia principal e depois o backup da gravação anterior. No Mundo 1, tenta em seguida as chaves da 1.6.1, da 1.6, da 1.5, da 1.4, da 1.3, da 1.2, da 1.1, da 1.0, da 0.9.1, da edição Veículos e das séries 0.9, 0.8 e 0.7, se disponíveis na origem atual. Se o navegador bloquear a gravação, exporte manualmente antes de sair.
 - O formato interno 12 aceita arquivos desta edição, da 1.5, da 1.4, da 1.3, da 1.2, da 1.1, da 1.0 e das séries 0.3 a 0.9, incluindo a 0.8 Veículos. As versões anteriores à 1.0 recebem o diário sem peças. Os dados de aparência e coleção são mantidos quando disponíveis. Um navegador pode isolar o armazenamento de cada HTML local. Para continuar a partida anterior, abra o jogo antigo, exporte o JSON e importe-o nesta edição. Há suporte ao estado antigo sem envelope. Para importar, confira o resumo e confirme a substituição. Exporte uma cópia da partida atual antes de confirmar.
 - Os campos gameVersion, version e formatVersion registram, respectivamente, edição, versão interna e formato. O checksum do progresso detecta alterações acidentais e não é uma assinatura criptográfica. O limite de importação é 256 KiB.
 
@@ -271,7 +275,8 @@ Abra a pausa com Esc ou o botão de pausa e escolha **Salvamentos**. Também há
 | `src/assets/` | Imagens |
 | `src/platform/` | Ligação com o Android: botão Voltar, exportar arquivo e aviso de WebView antigo |
 | `android/` | Projeto Android: permissões, ícones, versão e assinatura |
-| `loja/` | Imagens para a página da Play Store |
+| `loja/` | Ícone, banner e capturas para a página da Play Store |
+| `PRIVACIDADE.md` | Política de Privacidade. O build copia o texto para **Opções → Política de Privacidade** |
 | `.github/workflows/` | Compilação do app pelo GitHub |
 | `tests/` | Testes automatizados |
 
@@ -327,7 +332,8 @@ Ao criar um arquivo, coloque-o na pasta do assunto que ele trata. Um arquivo CSS
 - src/companions/companions.js reúne biomas, alimentos, domesticação, funções na base, temperatura, tesouros e casco. Os índices das espécies são os mesmos da 0.8.
 - src/companions/CompanionMenu.js monta a interface de companheiros e de transferência. src/ui/cartography.js desenha as marcas do guia e do CosmoCat.
 - src/workshop/maker.js coordena os menus da oficina e companheiros. src/core/workshopState.js valida o estado desses sistemas.
-- src/core/SaveSystem.js valida o JSON, controla o relógio e mantém uma cópia local anterior.
+- src/core/SaveSystem.js valida o JSON, controla o relógio e mantém os três mundos, cada um com uma cópia local anterior. src/ui/Worlds.js desenha a tela Meus mundos.
+- WorldsPlugin.java copia cada gravação para `files/mundos`. Só essa pasta entra no backup do Android, conforme os arquivos em `android/app/src/main/res/xml/`. Na abertura, um espaço vazio é preenchido com o arquivo, se houver. tests/worlds.test.mjs cobre os mundos.
 - src/graphics/Resolution.js ajusta a escala do mundo com base no tempo dos quadros e no limite gráfico escolhido.
 - src/graphics/SurfaceCulling.js reúne os índices do relevo e da grama em setores, preservando os vértices das bordas. Reutiliza o mesmo buffer e só o atualiza quando muda a visibilidade ou o nível de detalhe dos setores.
 - tests/rendering.test.mjs verifica os materiais do personagem, o recorte do cenário, as cores das peças, o retorno da vegetação, os triângulos e a resolução dinâmica.
@@ -370,7 +376,7 @@ npx cap open android
 
 ### Nova versão
 
-Altere a versão em `package.json` e em `src/core/version.js`. O número interno exigido pela Play Store aumenta sozinho a cada execução no GitHub. Ao mudar a versão, acrescente a anterior à lista `LEGACY` de `src/core/SaveSystem.js` para que os jogadores não percam a partida.
+Altere a versão em `package.json` e em `src/core/version.js`. O número interno exigido pela Play Store aumenta sozinho a cada execução no GitHub. As partidas continuam nas mesmas chaves, sem ajuste no salvamento.
 
 ### Testes
 

@@ -12,6 +12,20 @@ export async function exportFile(name, text) {
   return saved
 }
 
+// Cópia dos mundos em arquivos do app, a única parte que entra no backup do Android.
+// O jogo continua normalmente se a cópia falhar.
+const Worlds = registerPlugin('Worlds')
+const quiet = (task) => task.catch(() => {})
+export const worldFiles = {
+  write: (slot, text) => { quiet(Worlds.write({ slot, text })) },
+  remove: (slot) => { quiet(Worlds.remove({ slot })) },
+  // Fora do Android, ou se o app não responder, o jogo abre só com o que já tem.
+  read: () => Promise.race([
+    Worlds.read().then(({ worlds }) => worlds),
+    new Promise((done) => setTimeout(done, 2000, [])),
+  ]).catch(() => []),
+}
+
 // Botão Voltar. handler devolve false quando não há nada para fechar no jogo.
 export function onBack(handler) {
   App.addListener('backButton', () => {

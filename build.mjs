@@ -1,6 +1,7 @@
 // Gera www/, a pasta que o Capacitor coloca dentro do app Android.
 import { build } from 'esbuild'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { privacyHtml } from './src/platform/privacy.js'
 const version = 12
 const read = (p) => readFileSync(p, 'utf8')
 const fontFile = (n, w) =>
@@ -33,6 +34,9 @@ rmSync('www', { recursive: true, force: true })
 mkdirSync('www')
 writeFileSync('www/game.css', css)
 writeFileSync('www/game.js', '/*\n' + licenses + '\n*/\n' + result.outputFiles[0].text)
-copyFileSync('src/index.html', 'www/index.html')
+writeFileSync(
+  'www/index.html',
+  read('src/index.html').replace('<!-- PRIVACIDADE -->', () => privacyHtml(read('PRIVACIDADE.md'))),
+)
 copyFileSync('src/platform/atualize.html', 'www/atualize.html')
 for (const [path, name] of Object.values(assets)) copyFileSync(path, 'www/' + name)
