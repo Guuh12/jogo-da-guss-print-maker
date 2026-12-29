@@ -2,7 +2,7 @@
 
 Última atualização: 22 de dezembro de 2026
 
-Esta política vale para o jogo **Guss Makerverse** (`com.gussprintmaker.makerverse`), criado por **Guss Print Maker**.
+Esta política vale para o jogo **Guss Makerverse** (`com.gussprintmaker_makerverse`), criado por **Guss Print Maker**.
 
 ## Dados coletados
 

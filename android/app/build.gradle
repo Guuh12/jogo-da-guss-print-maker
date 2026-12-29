@@ -7,7 +7,8 @@ android {
     namespace = "com.gussprintmaker.makerverse"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.gussprintmaker.makerverse"
+        // Nome registrado no Play Console. Não pode mudar depois do primeiro envio.
+        applicationId "com.gussprintmaker_makerverse"
         minSdkVersion rootProject.ext.minSdkVersion
         // A Play Store exige um versionCode maior a cada envio. No GitHub ele vem
         // do número da execução; em outro lugar, defina VERSION_CODE.

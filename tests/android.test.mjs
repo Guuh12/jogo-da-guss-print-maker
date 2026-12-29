@@ -77,7 +77,7 @@ test('A política de privacidade aparece inteira dentro do jogo', () => {
 
 test('O identificador e a versão são os mesmos em todos os arquivos', () => {
   const { appId } = JSON.parse(read('capacitor.config.json'))
-  assert.equal(appId, 'com.gussprintmaker.makerverse')
+  assert.equal(appId, 'com.gussprintmaker_makerverse')
   assert.ok(read('android/app/build.gradle').includes('applicationId "' + appId + '"'))
   assert.equal(JSON.parse(read('package.json')).version, GAME_VERSION)
   assert.match(read('src/index.html'), new RegExp('v' + GAME_VERSION.replaceAll('.', '\\.')))
