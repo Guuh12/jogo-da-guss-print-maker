@@ -115,7 +115,7 @@ test('Com câmera fixa os grupos móveis continuam visíveis ao se aproximar',()
   assert.equal(item.parent.visible,true)
 })
 
-test('A edição 1.6.1 preserva o save 1.0 e recupera a cópia de segurança antiga',()=>{
+test('A edição 1.6.2 preserva o save 1.0 e recupera a cópia de segurança antiga',()=>{
   const s = spawn()
   Object.assign(s.story,{found:31,installed:31,completed:true,gear:1,gold:7,target:-1})
   const data = JSON.parse(exportSave(s))
@@ -131,6 +131,6 @@ test('A edição 1.6.1 preserva o save 1.0 e recupera a cópia de segurança ant
   assert.deepEqual(recovered.story,s.story)
   assert(save.commit(recovered))
   assert.equal(db.get(key+'.backup'),raw)
-  assert.equal(JSON.parse(db.get(SAVE_KEY)).gameVersion,'1.6.1')
+  assert.equal(JSON.parse(db.get(SAVE_KEY)).gameVersion,'1.6.2')
   assert.deepEqual(importSave(db.get(SAVE_KEY)).story,s.story)
 })

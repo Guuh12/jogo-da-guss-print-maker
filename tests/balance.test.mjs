@@ -204,5 +204,5 @@ test('A migração da 1.5 preserva nível, fila e temporizadores sem cobrar cobr
   assert.deepEqual(progress.bag,s.bag)
   assert(saves.commit(progress))
   assert.equal(data.get(key),raw)
-  assert.equal(JSON.parse(data.get(SAVE_KEY)).gameVersion,'1.6.1')
+  assert.equal(JSON.parse(data.get(SAVE_KEY)).gameVersion,'1.6.2')
 })

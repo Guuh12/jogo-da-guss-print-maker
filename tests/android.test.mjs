@@ -80,4 +80,5 @@ test('O identificador e a versão são os mesmos em todos os arquivos', () => {
   assert.equal(appId, 'com.gussprintmaker.makerverse')
   assert.ok(read('android/app/build.gradle').includes('applicationId "' + appId + '"'))
   assert.equal(JSON.parse(read('package.json')).version, GAME_VERSION)
+  assert.match(read('src/index.html'), new RegExp('v' + GAME_VERSION.replaceAll('.', '\\.')))
 })

@@ -163,7 +163,7 @@ test('As vozes curtas têm limite, são desconectadas ao terminar e liberam espa
   engine.dispose()
 })
 
-test('A 1.6.1 prioriza o backup da 1.4 e mantém os volumes fora da partida',()=>{
+test('A 1.6.2 prioriza o backup da 1.4 e mantém os volumes fora da partida',()=>{
   const s={x:0,z:0,y:0,dir:0,yaw:0,pitch:.25,time:23,zoom:6,fuel:1,
     jet:false,rescue:false,gems:[],stars:[],loot:[],maker:restore()}
   s.bag=initial(s)
@@ -176,6 +176,6 @@ test('A 1.6.1 prioriza o backup da 1.4 e mantém os volumes fora da partida',()=
   assert.equal(progress.time,23)
   assert(saves.commit(progress))
   assert.equal(data.get(key),raw)
-  assert.equal(JSON.parse(data.get(SAVE_KEY)).gameVersion,'1.6.1')
+  assert.equal(JSON.parse(data.get(SAVE_KEY)).gameVersion,'1.6.2')
   assert(!data.get(SAVE_KEY).includes('Volume'))
 })

@@ -196,5 +196,5 @@ test('Um backup da versão 1.3 tem prioridade sobre a 1.2 sem alterar o original
   assert.equal(restored.maker.ride,7)
   assert(saves.commit(restored))
   assert.equal(data.get(key+'.backup'),raw)
-  assert.equal(JSON.parse(data.get(SAVE_KEY)).gameVersion,'1.6.1')
+  assert.equal(JSON.parse(data.get(SAVE_KEY)).gameVersion,'1.6.2')
 })

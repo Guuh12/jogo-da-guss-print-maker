@@ -61,7 +61,7 @@ test('Os dois guias de controles descrevem as mesmas dezoito ações',()=>{
   assert(rows.every(row=>row.length===3&&row.every(x=>x.length>0)))
 })
 
-test('A 1.6.1 restaura a ordem da mochila, o visual e a cópia antiga da 1.2',()=>{
+test('A 1.6.2 restaura a ordem da mochila, o visual e a cópia antiga da 1.2',()=>{
   const s={x:0,y:0,z:9,yaw:0,dir:0,pitch:.24,zoom:6,time:126,jet:false,
     gems:[],stars:[],loot:[],rescue:false,fuel:1,maker:restore(),story:newStory(),bag:start()}
   s.bag.slots.reverse()
@@ -78,5 +78,5 @@ test('A 1.6.1 restaura a ordem da mochila, o visual e a cópia antiga da 1.2',()
   assert.deepEqual(progress.maker.figures,s.maker.figures)
   assert(saves.commit(progress))
   assert.equal(data.get(key+'.backup'),raw)
-  assert.equal(JSON.parse(data.get(SAVE_KEY)).gameVersion,'1.6.1')
+  assert.equal(JSON.parse(data.get(SAVE_KEY)).gameVersion,'1.6.2')
 })

@@ -1,8 +1,19 @@
-# GUSS Makerverse • 1.6.1 — Ilhotas e Estação Aurora
+# GUSS Makerverse • 1.6.2 — Bases e mapa maior
 
 Jogo para Android, feito para a Play Store. Funciona offline e não pede permissões. Veja [Gerar o app](#gerar-o-app) para compilar e a [Política de Privacidade](PRIVACIDADE.md).
 
 Os históricos das versões 1.0 a 1.6 mais abaixo são da época em que o jogo era um arquivo HTML para navegador.
+
+## O que mudou na 1.6.2
+
+- **Celular** — O app abre na horizontal. Se o aparelho estiver em pé, o jogo pede para virar a tela. Os gráficos começam em Alta. No celular deitado, vida e local ficam juntos e o HUD ocupa menos o cenário. No buggy, Pets continua visível.
+- **Início e Lua** — A partida nova aponta só para a Ruína A. Na Lua, a mochila e as barras de vida e estamina continuam na tela. A pausa tem o botão de som. Em **Meus mundos**, cada partida pode ser exportada.
+- **Construção** — As peças da oficina ganharam desenhos próprios. O piso assenta na parte mais alta do terreno. Fora das clareiras, um chão muito inclinado recusa a peça com **Terreno irregular**.
+- **Bases** — Há seis clareiras lisas para casa, marcadas como **BASE** no mapa: Oficina, Floresta, Montanha, Deserto, Vulcão e Fluorescente. Árvores, pedras e coletas saem dessas áreas. O vale ao sul da oficina continua fundo.
+- **Mapa** — O limite circular passou de 114 para 122 m de raio. A borda continua no mar. As ilhotas, as missões e os 88 suprimentos da espiral ficam nos mesmos lugares.
+- **Continuidade** — Os três mundos, o backup do Android e o JSON da 1.6.1 seguem válidos. O formato interno continua 12. No Mundo 1, o jogo ainda lê as chaves antigas da 1.6.1.
+
+A suíte passou nos 150 testes, incluindo as clareiras lisas, o mapa maior e a leitura da partida antiga.
 
 ## Como manter sua partida
 
@@ -162,7 +173,7 @@ Para continuar uma partida da 1.5, da 1.4, da 1.3, da 1.2, da 1.1, da 1.0 ou da 
 
 ## Menu inicial
 
-A capa PNG e o letreiro SVG são os mesmos do arquivo original. O selo identifica a edição 1.6.1 do Modo História.
+A capa PNG e o letreiro SVG são os mesmos do arquivo original. O selo identifica a edição 1.6.2 do Modo História.
 
 - **Iniciar Aventura** aparece se nenhuma gravação válida for encontrada. **Continuar** retoma uma partida disponível, inclusive a cópia de segurança quando necessário.
 - **Novo Jogo** começa de imediato quando não há partida. Depois disso, o botão passa a ser **Meus mundos**. Apagar um mundo pede confirmação e permite exportar uma cópia antes.
@@ -376,7 +387,7 @@ npx cap open android
 
 ### Nova versão
 
-Altere a versão em `package.json` e em `src/core/version.js`. O número interno exigido pela Play Store aumenta sozinho a cada execução no GitHub. As partidas continuam nas mesmas chaves, sem ajuste no salvamento.
+Altere a versão em `package.json`, em `src/core/version.js` e no rodapé de `src/index.html`. Atualize também os testes que conferem `gameVersion`. O número interno exigido pela Play Store aumenta sozinho a cada execução no GitHub. As partidas continuam nas mesmas chaves, sem ajuste no salvamento. Mantenha a versão anterior na lista de chaves antigas do Mundo 1.
 
 ### Testes
 

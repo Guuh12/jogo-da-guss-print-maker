@@ -107,11 +107,11 @@ test('Desmontar não descarta os modelos compartilhados pelo mapa e pelo álbum'
   for(const res of [fig.geometry,fig.material]) res.removeEventListener('dispose',record)
   assert.equal(disposed,0)
 })
-test('O JSON da 1.6.1 preserva prateleira, seleção e visual',()=>{
+test('O JSON da 1.6.2 preserva prateleira, seleção e visual',()=>{
   const s=game()
   Object.assign(s.maker,{outfit:[3,2,0,1],figures:[8,0,3],stored:[0],base:[shelf]})
   const file=exportSave(s)
-  assert.equal(JSON.parse(file).gameVersion,'1.6.1')
+  assert.equal(JSON.parse(file).gameVersion,'1.6.2')
   assert.deepEqual(importSave(file).maker,s.maker)
 })
 test('A edição Veículos migra com a aparência original, mantendo a garagem e os pets',()=>{

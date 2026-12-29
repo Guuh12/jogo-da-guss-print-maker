@@ -100,7 +100,7 @@ test('A câmera mantém a cabeça visível na margem íngreme e na cratera',()=>
   }
 })
 
-test('A versão 1.6.1 importa o JSON da 1.1 e mantém a cópia antiga intacta',()=>{
+test('A versão 1.6.2 importa o JSON da 1.1 e mantém a cópia antiga intacta',()=>{
   const oldKey='guss.makerverse.save.v1.1'
   const s={x:0,y:0,z:9,yaw:0,dir:0,pitch:.24,zoom:6,time:126,jet:false,
     gems:[],stars:[],loot:[],rescue:false,fuel:1,maker:restore(),story:newStory()}
@@ -117,6 +117,6 @@ test('A versão 1.6.1 importa o JSON da 1.1 e mantém a cópia antiga intacta',(
   assert.deepEqual(json.story,s.story)
   assert(saves.commit(json))
   assert.equal(data.get(oldKey),raw)
-  assert.equal(JSON.parse(data.get(SAVE_KEY)).gameVersion,'1.6.1')
+  assert.equal(JSON.parse(data.get(SAVE_KEY)).gameVersion,'1.6.2')
   assert.deepEqual(saves.load(),json)
 })
