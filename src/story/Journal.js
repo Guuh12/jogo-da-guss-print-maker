@@ -57,7 +57,8 @@ export function journal(renderer,get,ui){
         button('return','Voltar ao planeta')
     }else{
       const remaining=total(q.found)-total(q.installed)
-      const mission=q.completed?'Expedição lunar':full?'Pronta para decolar':remaining?remaining+(remaining===1?' peça na mochila':' peças na mochila'):'Localize os sinais'
+      const opening=!q.found
+      const mission=q.completed?'Expedição lunar':full?'Pronta para decolar':remaining?remaining+(remaining===1?' peça na mochila':' peças na mochila'):opening?'Siga até a Ruína A':'Localize os sinais'
       panel.innerHTML=header(docking?'GUSS  /  NAVE 01':'DIÁRIO DE BORDO',docking?'Terminal da nave':'Ecos de Órion')+
         '<div class="repairs"><div><div class="projection"></div><strong>'+total(q.installed)+' / 5 instaladas</strong><div class="brief">'+mission+'</div>'+
         button('track-1',q.target===-1?'Nave marcada':'Marcar nave')+'</div><div class="sockets">'+
@@ -67,7 +68,7 @@ export function journal(renderer,get,ui){
             (taken?(docking&&!done?button('fit'+i,'Instalar','gold'):button('read'+i,done?'Ler log':'Na mochila')):button('track'+i,q.target===i?'Marcada':'Marcar',q.target===i?'marked':''))+'</div>'
         }).join('')+'</div></div>'+
         (docking?(q.completed?button('go','Viajar à Lua de Baixa Gravidade','gold'):button('launch','Decolar para Órbita','gold',!full)):
-          '<aside>Marque uma ruína e siga o sinal. Use o terminal da nave para instalar as peças em qualquer ordem.</aside>')+
+          '<aside>'+(opening?'A Ruína A já está marcada na Floresta Cristalina. Siga o sinal amarelo até lá.':'Marque outra ruína e siga o sinal. Use o terminal da nave para instalar as peças em qualquer ordem.')+'</aside>')+
         '<div class="side">'+button('track-2',s.rescue?'Exploração livre':'Rastrear missão de resgate')+
         (docking&&!s.rescue?button('rescue','Transmitir · '+s.stars.length+'/3 ★ e '+kinds(s)+'/6 amostras','',s.stars.length!==3||kinds(s)!==6):'')+'</div>'
       image??=scan(renderer)

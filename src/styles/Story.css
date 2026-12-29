@@ -44,8 +44,15 @@ article:has(#journal:not([hidden])){width:min(95vw,748px);padding:clamp(14px,2.2
 .recipes>div{flex:1;padding:1em;background:#131838;border-radius:1em;border:1px solid #fadb774a;display:flex;flex-direction:column}
 .recipes strong{color:#ffda67;margin-bottom:6px}
 .recipes>div>div{flex:1}
-#moonInfo,#hud.lunar :is(#tools,#belt,#location,#radar,#meters,#fuel,#queue7,#buddy7,#beacon,#bagbtn,#leaveStudio,#blueprint){display:none!important}
-#hud.lunar #moonInfo{display:grid!important;position:absolute;top:calc(var(--edge) + 74px);left:var(--edge);backdrop-filter:blur(5px);border-radius:1em;padding:10px 16px;background:var(--panel);color:#fff;line-height:1.4}
+#moonInfo,#hud.lunar :is(#tools,#belt,#location,#radar,#fuel,#queue7,#buddy7,#beacon,#leaveStudio,#blueprint){display:none!important}
+#hud.lunar #meters{top:calc(var(--edge) + 6.12em)}
+#hud.lunar #moonInfo{display:grid!important;position:absolute;top:calc(var(--edge) + 10.4em);left:var(--edge);backdrop-filter:blur(5px);border-radius:1em;padding:10px 16px;background:var(--panel);color:#fff;line-height:1.4}
+.touch #hud.lunar #meters{top:calc(var(--top) + 55px)}
+.touch #hud.lunar #moonInfo{top:calc(var(--top) + 108px);left:var(--left)}
+@media (orientation: landscape) {
+  .touch #hud.lunar #meters{top:auto;grid-column:1 / -1}
+  .touch #hud.lunar #moonInfo{top:calc(var(--top) + 96px)}
+}
 #moonGold{color:#ffda5a}
 @media(max-width:600px){
   #journal .repairs{display:block}

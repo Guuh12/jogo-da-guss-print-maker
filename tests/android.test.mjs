@@ -11,6 +11,7 @@ test('O app não pede permissões, não aceita HTTP e só os mundos entram no ba
   const permissions = manifest.match(/<uses-permission[^>]*>/g) ?? []
   assert.ok(permissions.every(tag => tag.includes('tools:node="remove"')))
   assert.match(manifest, /usesCleartextTraffic="false"/)
+  assert.match(manifest, /android:screenOrientation="sensorLandscape"/)
   assert.match(manifest, /fullBackupContent="@xml\/backup_rules"/)
   assert.match(manifest, /dataExtractionRules="@xml\/data_extraction_rules"/)
   for (const [file, sections] of [['backup_rules', 1], ['data_extraction_rules', 2]]) {
@@ -26,6 +27,39 @@ test('A página só carrega arquivos do próprio app', () => {
   const page = read('src/index.html')
   assert.match(page, /Content-Security-Policy" content="default-src 'none'; script-src 'self';/)
   assert.ok(!/<script>|<script[^>]+https?:|<link[^>]+https?:|\son\w+="/.test(page))
+})
+
+test('O jogo começa na horizontal e com gráficos altos', () => {
+  const page = read('src/index.html')
+  const game = read('src/game.js')
+  assert.match(page, /id="turnPhone"/)
+  assert.match(page, /Vire o celular de lado/)
+  assert.match(game, /quality: 2,/)
+  assert.match(game, /screen\.orientation\?\.lock\?\.\('landscape'\)/)
+  assert.match(read('src/styles/style.css'), /#turnPhone \{ display: flex \}/)
+})
+
+test('O início aponta só para a Ruína A, a Lua mantém mochila e barras, e som e exportação ficam à mão', () => {
+  const page = read('src/index.html')
+  const game = read('src/game.js')
+  const css = read('src/styles/Story.css')
+  assert.match(game, /Siga o sinal até a Ruína A/)
+  assert.match(read('src/story/Journal.js'), /A Ruína A já está marcada/)
+  assert.match(css, /#hud\.lunar :is\(#tools,#belt,#location,#radar,#fuel,#queue7,#buddy7,#beacon,#leaveStudio,#blueprint\)/)
+  assert.doesNotMatch(css, /#hud\.lunar :is\([^)]*#meters/)
+  assert.doesNotMatch(css, /#hud\.lunar :is\([^)]*#bagbtn/)
+  assert.match(page, /id="pauseSound"/)
+  assert.match(read('src/ui/Worlds.js'), /Exportar/)
+  assert.match(read('src/workshop/Building.js'), /buildCard/)
+  assert.match(read('src/workshop/Building.js'), /pieceThumb/)
+  assert.match(read('src/workshop/BuildArt.js'), /pieceArt/)
+})
+
+test('No celular deitado o HUD junta vida e local e mantém Pets no buggy', () => {
+  const css = read('src/styles/style.css')
+  assert.match(css, /\.touch #hud #statusGroup \{[^}]*display: grid/)
+  assert.match(css, /\.touch #hud #location \{[^}]*flex-direction: column/)
+  assert.match(css, /\.touch #tools:has\(#cargoBtn:not\(\[hidden\]\)\) #pets \{\s*display: flex/)
 })
 
 test('A política de privacidade aparece inteira dentro do jogo', () => {

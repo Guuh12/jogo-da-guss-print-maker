@@ -5,6 +5,8 @@ import * as T from 'three'
 import { EDGE, ground, SEA, ship } from '../world/terrain.js'
 import { blocks, structure, solid } from './modules.js'
 import { capacity, names } from '../inventory/survival.js'
+import { icon } from '../inventory/ItemArt.js'
+import { piece } from './BuildArt.js'
 import { group } from '../graphics/models.js'
 import { disposeOwned } from '../core/resources.js'
 const $ = (id) => document.getElementById(id)
@@ -23,19 +25,29 @@ export function Building(scene, map, get, api) {
   function render(menu, summary, button, target, openPrinter) {
     const data = m(), s = get(), u = stock()
     if (menu === 'plan') {
-      summary.textContent = document.documentElement.classList.contains('touch')
-        ? 'Escolha uma peça e arraste o cenário para mirar. Toque em Girar para ajustar e em Construir para confirmar. Paredes, portas, janelas e tetos precisam de piso.'
-        : 'Escolha a peça e mire com a câmera. R gira, E confirma. Paredes, janelas e portas encaixam na borda do piso. Teto exige piso.'
-      blocks.forEach(([name, info, id], i) =>
-        button(
-          name + ' · 1 ' + names[id] + ' (' + u[id] + ') — ' + info,
-          () => {
-            close()
-            preview(i)
-          },
-          u[id] < 1 || data.base.length >= 100,
-        ),
-      )
+      const touch = document.documentElement.classList.contains('touch')
+      const stockIds = [...new Set(blocks.map(([, , id]) => id))]
+      const hasFloor = data.base.some((b) => b.k === 0 || b.k === 4)
+      summary.innerHTML =
+        (touch
+          ? 'Escolha uma peça e arraste o cenário para mirar. Toque em Girar para ajustar e em Construir para confirmar.'
+          : 'Escolha a peça e mire com a câmera. R gira, E confirma.') +
+        ' Paredes, portas, janelas e tetos precisam de piso.' +
+        '<div class="buildStock">' +
+        stockIds.map((id) => '<span>' + icon(id) + '<b>' + u[id] + '</b><small>' + names[id] + '</small></span>').join('') +
+        '</div>'
+      blocks.forEach(([name, info, id], i) => {
+        const card = button('', () => {
+          close()
+          preview(i)
+        }, u[id] < 1 || data.base.length >= 100)
+        card.className = 'buildCard'
+        card.innerHTML =
+          '<span class="pieceThumb">' + piece(i) + '</span>' +
+          '<div><strong>' + name + '</strong><span>' + info +
+          ([1, 2, 3, 4].includes(i) && !hasFloor ? ' · precisa de piso' : '') +
+          '</span><small>' + icon(id) + '1 ' + names[id] + ' · você tem ' + u[id] + '</small></div>'
+      })
     } else if (menu === 'block') {
       const b = data.base[target],
         k = b.k

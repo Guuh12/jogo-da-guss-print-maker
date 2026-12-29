@@ -9,6 +9,11 @@
 <link rel="stylesheet" href="game.css">
 </head>
 <body>
+<div id="turnPhone" role="status">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#phone13"/></svg>
+  <strong>Vire o celular de lado</strong>
+  <span>O jogo funciona na horizontal.</span>
+</div>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="pin13" viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0q0 5-8 13Z"/><circle cx="12" cy="9" r="3"/></symbol>
 <symbol id="ship13" viewBox="0 0 24 24"><path d="M7 11Q10 3 21 3Q21 13 13 17L7 11ZM8 10H4L1 15l6-1M14 16v5l-5 2 1-6M6 18l-3 3"/><circle cx="15" cy="9" r="2"/></symbol>
@@ -178,6 +183,7 @@
       <section id="worlds" hidden>
         <h1 class="uiTitle"><svg aria-hidden="true"><use href="#planet"/></svg>Meus mundos</h1>
         <div id="worldList"></div>
+        <div id="worldExport" role="status"></div>
         <button class="gold back">Voltar</button>
       </section>
       <section id="paused" hidden>
@@ -187,6 +193,7 @@
         <div class="pauseGrid">
           <button data-show="controls"><svg aria-hidden="true"><use href="#keyboard"/></svg>Controles</button>
           <button data-show="config"><svg aria-hidden="true"><use href="#gear"/></svg>Opções</button>
+          <button id="pauseSound" type="button"><svg aria-hidden="true"><use href="#audio"/></svg>Som ligado</button>
           <button data-show="transfer"><svg aria-hidden="true"><use href="#save13"/></svg>Salvamentos</button>
           <button id="homebtn"><svg aria-hidden="true"><use href="#home"/></svg>Menu inicial</button>
         </div>

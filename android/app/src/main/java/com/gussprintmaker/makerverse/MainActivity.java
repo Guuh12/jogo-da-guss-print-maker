@@ -1,5 +1,6 @@
 package com.gussprintmaker.makerverse;
 
+import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
 import androidx.core.view.WindowCompat;
@@ -15,6 +16,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SaveFilePlugin.class);
         registerPlugin(WorldsPlugin.class);
         super.onCreate(savedInstanceState);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         EdgeToEdge.enable(this);
     }
 

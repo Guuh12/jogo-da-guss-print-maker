@@ -91,7 +91,7 @@ const settings = {
   music: true,
   sound: true,
   sense: 100,
-  quality: detectTouch() ? 0.72 : 1.25,
+  quality: 2,
   controlsMode: 'auto',
   ...read(SET),
 }
@@ -206,10 +206,14 @@ function sync() {
   $('sound').title = settings.sound ? 'Desativar som' : 'Ativar som'
   $('sound').setAttribute('aria-pressed', settings.sound)
   $('sound').setAttribute('aria-label', settings.sound ? 'Som ligado' : 'Som desligado')
+  const pauseSound = $('pauseSound')
+  pauseSound.querySelector('use').setAttribute('href', settings.sound ? '#audio' : '#mute')
+  pauseSound.lastChild.textContent = settings.sound ? 'Som ligado' : 'Som desligado'
+  pauseSound.setAttribute('aria-pressed', settings.sound)
   menu.update()
 }
 sync()
-$('sound').onclick = $('checksound').onchange = () => {
+function toggleSound() {
   settings.sound = !settings.sound
   audio.configure()
   if(settings.sound)audio.unlock()
@@ -218,6 +222,8 @@ $('sound').onclick = $('checksound').onchange = () => {
   write(SET, settings)
   chord([523, 784])
 }
+$('sound').onclick = $('checksound').onchange = toggleSound
+$('pauseSound').onclick = toggleSound
 $('music').onchange = () => {
   settings.music = $('music').checked
   syncAudio()
@@ -273,6 +279,10 @@ const listWorlds = worldCards($('worldList'), {
     if (!doomed) return
     openPanel('reset')
     $('resetInfo').textContent = doomed.name
+  },
+  dump(slot) {
+    if (game && slot === saves.slot) save()
+    exportWorld(saves.read(slot), 'worldExport')
   },
 })
 function panel() {
@@ -496,7 +506,7 @@ function finishFilm(){
   $('view').focus({preventScroll:true})
   if(kind==='dive') logbook('log',3)
   if(kind==='end') logbook('dock')
-  if(kind==='start') toast(touch()?'Toque no diário para marcar sinais':'Abra o diário para marcar os sinais · J',3)
+  if(kind==='start') toast('Siga o sinal até a Ruína A',3.4)
   previous=performance.now()
 }
 $('skipStory').onclick=finishFilm
@@ -651,7 +661,7 @@ addEventListener('keydown', (e) => {
     else diary()
     return
   }
-  if(active() && state.story.lunar && /^(Key[BPVCFMI]|Digit|Numpad)/.test(e.code))return
+  if(active() && state.story.lunar && /^(Key[BPVCFM]|Digit|Numpad)/.test(e.code))return
   if (active() && workshop.watch(state) && e.code !== 'KeyE') {
     workshop.leave()
     if (e.code === 'Escape') return
@@ -798,6 +808,11 @@ addEventListener('pointerup', release)
 addEventListener('pointercancel', release)
 addEventListener('lostpointercapture', release)
 addEventListener('orientationchange', clearInput)
+function keepLandscape() {
+  screen.orientation?.lock?.('landscape').catch(() => {})
+}
+keepLandscape()
+addEventListener('pointerdown', keepLandscape, { once: true })
 function resources(s) {
   map.provisions(s)
   map.crystals.forEach((c, i) => (c.visible = !(s.bag.timers['c' + i] > s.time)))
@@ -869,7 +884,7 @@ function refresh() {
     const n=total(q.installed)
     icon('quest',q.lunar?'star':'home')
     select('#quest small').textContent=q.lunar?'LUA  •  0,22 G':'DIÁRIO  •  '+n+'/5  '+(touch()?'›':'[J]')
-    select('#quest strong').textContent=q.lunar?'Oficina e retorno':q.completed?'Expedição lunar':n===5?'Decolar para órbita':total(q.found)===5?'Restaurar a nave':total(q.found)+'/5 peças encontradas'
+    select('#quest strong').textContent=q.lunar?'Oficina e retorno':q.completed?'Expedição lunar':n===5?'Decolar para órbita':total(q.found)===5?'Restaurar a nave':total(q.found)===0?'Siga até a Ruína A':total(q.found)+'/5 peças encontradas'
     return
   }
   icon('quest', s.jet ? 'star' : gems() < 3 ? 'gem' : 'bag')
@@ -1010,6 +1025,7 @@ function draw(dt = 0) {
     t = s.time
   if(s.story.lunar){
     moon.draw(s,motion)
+    inventory.draw()
     if(active()) audio.frame(s,motion,moon.sky,0,moon.sound)
     return
   }

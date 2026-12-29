@@ -29,6 +29,12 @@ test('A versão 0.9.1 migra os visuais e a coleção sem exigir dados da campanh
   s.story=newStory()
   assert.deepEqual(importSave(exportSave(s)),s)
 })
+test('A partida nova já aponta para a Ruína A',()=>{
+  const q=newStory()
+  assert.equal(q.target,0)
+  assert.equal(objective(q).name,'Ruína A')
+  assert.equal(objective(q).region,'Floresta Cristalina')
+})
 test('Coleta, rastreio e montagem em qualquer ordem sem duplicar peças',()=>{
   const q=newStory()
   assert.equal(install(q,0),false)
