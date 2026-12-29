@@ -2,11 +2,12 @@ import { foliage, cascadeMaterial } from '../graphics/ArtDirection.js'
 import { starship } from '../story/Starship.js'
 import * as T from 'three'
 import { group, mat, mesh, ball, drum, ring, light, put, box, bakeStatic } from '../graphics/models.js'
-import { ground, zone, SEA, falls, caves, ship } from './terrain.js'
+import { ground, zone, SEA, falls, caves, ship, onPlot } from './terrain.js'
 import { pickups } from './expedition.js'
 const { PI, sin, cos, hypot, abs, max } = Math
 export const clearSite = (x, z) =>
   hypot(x - ship.x, z - ship.z) < 7 ||
+  onPlot(x, z, 1.5) ||
   pickups.some((o) => hypot(x - o.x, z - o.z) < 5.5) ||
   [...falls, ...caves].some(([a, b]) => hypot(x - a, z - b) < 9)
 const ice = light(0xb5ffff),

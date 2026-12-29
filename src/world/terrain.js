@@ -1,9 +1,24 @@
 const { abs, sin, cos, hypot, min, max, floor } = Math
 export const SEA = -2.28
-export const EDGE = 114
+export const EDGE = 122
 // A faixa adicional usa a mesma resolução e a mesma diagonal da malha anterior.
-export const STEPS = 310 + 2 * 12
+export const STEPS = 310 + 2 * 24
 export const SIZE = STEPS * (220 / 310)
+// Clareiras lisas para casa. O vale ao sul da oficina permanece fundo.
+export const plots = [
+  { x: 0, z: 3, r: 12, y: 0, name: 'Oficina' },
+  { x: 0, z: 66, r: 12, y: 2.86, name: 'Floresta' },
+  { x: 27, z: -51, r: 12, y: 2.24, name: 'Montanha' },
+  { x: 51, z: -57, r: 12, y: 7.84, name: 'Deserto' },
+  { x: -18, z: 45, r: 12, y: 2.31, name: 'Vulcão' },
+  { x: 24, z: 42, r: 12, y: 1.02, name: 'Fluorescente' },
+]
+export function onPlot(x, z, pad = 0) {
+  return plots.some((p) => hypot(x - p.x, z - p.z) < p.r + pad)
+}
+export function onPad(x, z) {
+  return plots.some((p) => hypot(x - p.x, z - p.z) < p.r - 5)
+}
 export const islets = [
   { x: -101, z: -24, name: 'Farol' },
   { x: 98, z: 33, name: 'Arco' },
@@ -94,6 +109,10 @@ function height(x, z) {
       const shore = .35 + .14 * sin(dx * .7) * cos(dz * .8)
       y = max(y, shore - 4.3 * smooth(3.6, 9.5, r) - 16 * smooth(8.25, 9.55, r))
     }
+  }
+  for (const p of plots) {
+    const t = 1 - smooth(p.r - 5, p.r, hypot(x - p.x, z - p.z))
+    if (t) y += (p.y - y) * t
   }
   const flat = 1 - smooth(6, 9, hypot(x - ship.x, z - ship.z))
   return y + (0.6 - y) * flat

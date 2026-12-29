@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Scene } from 'three'
-import { EDGE, islets, SEA, ground, surface } from '../src/world/terrain.js'
+import { EDGE, islets, SEA, ground, surface, plots, onPlot, onPad, ship } from '../src/world/terrain.js'
 import { supplies, initial } from '../src/inventory/survival.js'
 import { buildIslets } from '../src/world/Islets.js'
 import { Visibility } from '../src/graphics/Visibility.js'
@@ -20,13 +20,26 @@ const player=()=>({
 })
 
 test('A faixa nova tem terra em ambas as ilhotas e mar antes da divisa',()=>{
-  assert(EDGE>106 && EDGE<=106*1.08)
+  assert(EDGE>114 && EDGE<=114*1.08)
   assert.equal(islets.length,2)
   for(const {x,z} of islets){
     const r=Math.hypot(x,z)
     assert(ground(x*107/r,z*107/r)>SEA)
     assert(ground(x*EDGE/r,z*EDGE/r)<SEA)
   }
+})
+
+test('As clareiras de construção ficam lisas, secas e fora do vale da oficina',()=>{
+  assert.equal(plots.length,6)
+  for(const p of plots){
+    assert(onPlot(p.x,p.z) && onPad(p.x,p.z))
+    assert(ground(p.x,p.z)>SEA+0.8)
+    for(let dx=-4;dx<=4;dx+=2) for(let dz=-4;dz<=4;dz+=2)
+      assert(Math.abs(ground(p.x+dx,p.z+dz)-p.y)<0.08)
+  }
+  assert(Math.hypot(ship.x,ship.z)>9)
+  assert(ground(-3.3,18)<-1.8)
+  assert(ground(0,18)<SEA+0.6)
 })
 
 test('Farol e Arco têm colisão. É possível atravessar o vão e pegar todos os recursos',()=>{

@@ -25,7 +25,7 @@ const legacy = {
   stars: [0, 1, 2],
 }
 test('Área explorável e posição dos materiais', () => {
-  assert.equal(EDGE, 114)
+  assert.equal(EDGE, 122)
   assert.equal(samples.length, 6)
   for (const p of pickups) {
     assert(Math.hypot(p.x, p.z) < EDGE)

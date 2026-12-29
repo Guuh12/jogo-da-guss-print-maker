@@ -2,7 +2,7 @@ import { produce, productionInfo } from './Production.js'
 import { SHELF, syncShelf } from '../collection/Figures.js'
 import { powered, BLUBI } from '../companions/companions.js'
 import * as T from 'three'
-import { EDGE, ground, SEA, ship } from '../world/terrain.js'
+import { EDGE, ground, SEA, ship, onPad } from '../world/terrain.js'
 import { blocks, structure, solid } from './modules.js'
 import { capacity, names } from '../inventory/survival.js'
 import { icon } from '../inventory/ItemArt.js'
@@ -18,7 +18,7 @@ export function Building(scene, map, get, api) {
   const blocked = [...map.pickupSites, ...map.obstacles, ...fixed]
   const built = group(scene)
   const models = new Map()
-  let placing = -1, rotation = 0, ghost = null, site, can = false
+  let placing = -1, rotation = 0, ghost = null, site, can = false, steep = false
   const m = () => get().maker
   const stock = () => get().bag.units
 
@@ -178,7 +178,16 @@ export function Building(scene, map, get, api) {
       z = Math.round((s.z - 4.2 * Math.cos(s.yaw)) / 3) * 3
     const floor = m().base.find((b) => b.x === x && b.z === z && b.k === 0)
     const wall = k > 0 && k < 4
-    const y = ground(x, z)
+    let lo = Infinity,
+      hi = -Infinity
+    for (const dx of [-1.45, 0, 1.45])
+      for (const dz of [-1.45, 0, 1.45]) {
+        const h = ground(x + dx, z + dz)
+        lo = Math.min(lo, h)
+        hi = Math.max(hi, h)
+      }
+    const y = hi
+    steep = !floor && hi - lo > 0.48 && !onPad(x, z)
     site = {
       x: x + (wall ? [0, 1.5, 0, -1.5][rotation] : 0),
       z: z + (wall ? [1.5, 0, -1.5, 0][rotation] : 0),
@@ -192,8 +201,9 @@ export function Building(scene, map, get, api) {
       !!stock()[blocks[k][2]] &&
       dist(site, s) > 1.65 &&
       Math.hypot(x, z) < EDGE - 3 &&
-      y > SEA + 0.35 &&
+      lo > SEA + 0.35 &&
       Math.abs(s.y - y) < 6 &&
+      !steep &&
       ((!wall && k !== 4) || !!floor)
     if (
       (x === 0 && z === 9) ||
@@ -231,7 +241,9 @@ export function Building(scene, map, get, api) {
         : 'Construir · E'
       : (wall || k === 4) && !floor
         ? 'Mire em um piso'
-        : 'Local ocupado'
+        : steep
+          ? 'Terreno irregular'
+          : 'Local ocupado'
   }
   function place() {
     if (!ghost) return

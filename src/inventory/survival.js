@@ -1,5 +1,5 @@
 import { stamina } from '../core/Balance.js'
-import { ground, SEA, islets } from '../world/terrain.js'
+import { ground, islets } from '../world/terrain.js'
 export const names = [
   'Erva solar',
   'Essência',
@@ -43,13 +43,14 @@ for (const [x, z, type] of [
 ]) {
   supplies.push({ x, z, type, y: ground(x, z) })
 }
+// Os índices dos saves antigos dependem destes 88 pontos. As clareiras não entram nessa conta.
+const held = new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,21,25,26,29,30,31,33,34,35,36,37,38,40,42,43,44,45,48,49,50,51,52,53,54,55,56,57,59,60,61,65,66,68,72,75,76,77,78,79,80,81,82,83,84,85,86,87,90,91,92,93,94,95,96,97,98,99,101,102,103,104,105,107,108,110,113,114,115])
 for (let i = 0; i < 116; i++) {
   const r = 16 + (67 * ((i * 47) % 116)) / 116,
     x = r * Math.sin(2.4 * i),
     z = r * Math.cos(2.4 * i),
     y = ground(x, z)
-  if (y < SEA + 0.6 || Math.abs(ground(x + 1, z) - y) > 0.6 || Math.hypot(x + 17, z + 16) < 8)
-    continue
+  if (!held.has(i)) continue
   supplies.push({ x, z, type: [0, 1, 3, 5, 0, 1, 2, 7][i % 8], y })
 }
 // Acrescentar ao final mantém os índices dos suprimentos nos saves antigos.

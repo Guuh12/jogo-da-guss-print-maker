@@ -45,7 +45,7 @@ test('Recupera a última cópia válida e tolera armazenamento bloqueado', () =>
   assert(saves.recovered)
   assert(saves.commit(player()))
   const current = store.getItem(SAVE_KEY)
-  assert(!saves.commit({ ...player(), x: 120 }))
+  assert(!saves.commit({ ...player(), x: 130 }))
   assert.equal(store.getItem(SAVE_KEY), current)
   const denied = new SaveSystem(() => { throw Error('indisponível') })
   assert.equal(denied.load(), null)

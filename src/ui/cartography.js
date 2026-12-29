@@ -1,7 +1,7 @@
 import {parts,has,objective} from '../story/StoryData.js'
 import { species, caches, detected, tracked, CAT, dist, bearing } from '../companions/companions.js'
 import { supplies, tints } from '../inventory/survival.js'
-import { SEA, EDGE, islets, colors, ground, regions, regionAt, ship, falls, caves } from '../world/terrain.js'
+import { SEA, EDGE, islets, colors, ground, regions, regionAt, ship, falls, caves, plots } from '../world/terrain.js'
 import { pickups, atmosphere, expeditionTarget } from '../world/expedition.js'
 const { PI, sin, cos, min, max } = Math
 export function cartography(station, islands, deposits) {
@@ -83,6 +83,7 @@ export function cartography(station, islands, deposits) {
       for (const p of islets) text(p.name, p.x, p.z, '#ffe991', 15)
       for (const [a, b] of falls) text('Queda', a, b, '#c5ffff', 15)
       for (const [a, b] of caves) text('Gruta', a, b + 5, '#fddbbb', 15)
+      for (const p of plots) text('BASE', p.x, p.z, '#9dffc8', 14)
     }
     if (!full)
       supplies.forEach((p, i) => {
