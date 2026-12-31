@@ -13,7 +13,7 @@ export function maker(scene, map, get, api) {
   const printer = Printer3D(scene, map, api)
   const wildlife = encounters(scene, map, api)
   const collectibles = secrets(scene,map,api)
-  const building = Building(scene, map, get, api)
+  const building = Building(scene, map, get, { ...api, choose: () => display('plan') })
   const { cancel, place, rebuild } = building
   let menu = '', target = -1, near = null
   const m = () => get().maker
@@ -74,10 +74,8 @@ export function maker(scene, map, get, api) {
   }
   $('build').hidden = version < 6
   $('pets').hidden = version < 7
-  $('build').onclick = () => {
-    cancel()
-    display('plan')
-  }
+  // Fechar a lista sem escolher mantém a peça que já está na mão.
+  $('build').onclick = () => display('plan')
   $('pets').onclick = () => {
     cancel()
     display('pet')

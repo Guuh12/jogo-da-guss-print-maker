@@ -8,6 +8,7 @@ import {
   kinds,
   expeditionTarget,
   atmosphere,
+  DAY,
 } from '../src/world/expedition.js'
 
 const legacy = {
@@ -66,9 +67,12 @@ test('Partidas inválidas e materiais duplicados são rejeitados', () => {
   assert.throws(() => importSave('{}'))
 })
 test('Clima e iluminação mudam com o lugar e o horário', () => {
-  assert.equal(atmosphere(36, 0, 0).weather, 'Chuva')
-  assert.equal(atmosphere(36, -10, -48).weather, 'Neve')
-  assert.equal(atmosphere(90, 0, 0).weather, 'Tempestade espacial')
-  assert.equal(atmosphere(120, 0, 0).sun, 0)
-  assert.equal(atmosphere(240, 0, 0).sun, 1)
+  const half = DAY / 2
+  assert.equal(atmosphere(half * (36 / 120), 0, 0).weather, 'Chuva')
+  assert.equal(atmosphere(half * (36 / 120), -10, -48).weather, 'Neve')
+  assert.equal(atmosphere(half * (90 / 120), 0, 0).weather, 'Tempestade espacial')
+  assert.equal(atmosphere(half, 0, 0).sun, 0)
+  assert.equal(atmosphere(DAY, 0, 0).sun, 1)
+  assert.equal(atmosphere(0, 0, 0).clock, '12h00')
+  assert.equal(atmosphere(15, 0, 0).clock, '13h00')
 })

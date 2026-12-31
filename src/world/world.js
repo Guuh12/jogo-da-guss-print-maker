@@ -20,7 +20,7 @@ import {
 } from './terrain.js'
 const abs = Math.abs
 import * as T from 'three'
-import { group, mesh, ball, drum, ring, light, put, printer, bakeStatic } from '../graphics/models.js'
+import { group, mesh, ball, drum, ring, light, put, printer, bark, stone, gem, leafy, bakeStatic } from '../graphics/models.js'
 const { sin, cos, hypot, max, min, PI, pow } = Math
 const sat = (x) => max(0, min(1, x)),
   mix = (a, b, t) => a + (b - a) * t
@@ -329,13 +329,13 @@ function landscape(scene,art) {
   for (const [x, h, z, r] of islands) {
     const island = group(scene, x, h, z)
     drum(island, 0xba5cbb, 0, -0.218, 0, r, r * 0.965, 0.44, 28)
-    drum(island, 0x56378a, 0, -1.56, 0, r * 0.966, r * 0.62, 2.25, 13)
-    drum(island, 0x362957, 0, -3.78, 0, r * 0.62, 0.56, 2.2, 9)
+    drum(island, stone(0x56378a), 0, -1.56, 0, r * 0.966, r * 0.62, 2.25, 13)
+    drum(island, stone(0x362957), 0, -3.78, 0, r * 0.62, 0.56, 2.2, 9)
     for (let i = 0; i < 13; i++) {
       const a = (i * 2 * PI) / 13
       drum(
         island,
-        i % 2 ? 0x4666bc : 0x7754bd,
+        gem(i % 2 ? 0x4666bc : 0x7754bd),
         r * 0.805 * cos(a),
         -1.27,
         r * 0.805 * sin(a),
@@ -378,9 +378,9 @@ function treesAndStones(scene, terrain, visibility) {
   for (let j = 0; j < 3; j++) {
     const t = new T.Group(), lod = new T.Group()
     drum(lod, 0x4c2763, 0, 1.42, 0, .19, .41, 3.32, 6)
-    drum(t, 0x4c2763, 0, 1.42, 0, 0.19, 0.41, 3.32, 9)
+    drum(t, bark(0x4c2763), 0, 1.42, 0, 0.19, 0.41, 3.32, 9)
     for (const s of [-1, 1])
-      drum(t, 0x532864, s * 0.46, 2.47, 0, 0.105, 0.18, 1.93, 9).rotation.z = -s * 0.61
+      drum(t, bark(0x532864), s * 0.46, 2.47, 0, 0.105, 0.18, 1.93, 9).rotation.z = -s * 0.61
     for (const [x, y, z, r] of [
       [0.04, 3.49, 0, 1.37],
       [1.04, 3.05, 0.16, 0.88],
@@ -389,10 +389,10 @@ function treesAndStones(scene, terrain, visibility) {
     ]) {
       ball(lod, [0xf3349b, 0x8845e5, 0xe54c8e][j], x, y, z, r, r*.89, r, 7)
       ball(lod, [0xff7cba, 0xad67ff, 0xff9c8e][j], x-.11,y+.35*r,z,r*.85,r*.65,r*.88,6)
-      ball(t, [0xf3349b, 0x8845e5, 0xe54c8e][j], x, y, z, r, r * 0.87, r, 10)
+      ball(t, leafy([0xf3349b, 0x8845e5, 0xe54c8e][j]), x, y, z, r, r * 0.87, r, 10)
       ball(
         t,
-        [0xff7cba, 0xad67ff, 0xff9c8e][j],
+        leafy([0xff7cba, 0xad67ff, 0xff9c8e][j]),
         x - 0.11,
         y + 0.35 * r,
         z,
@@ -468,7 +468,7 @@ function treesAndStones(scene, terrain, visibility) {
   })
   rocks.forEach((r, i) => {
     const g = new T.Group()
-    mesh(g, boulder, i ? 0x6145a2 : 0x493378)
+    mesh(g, boulder, stone(i ? 0x6145a2 : 0x493378))
     scatter(g, r)
   })
   blots.push([station.x, station.z, 3.21], ...deposits.map(([x, z]) => [x, z, 1.21]))
@@ -575,8 +575,8 @@ function crystal() {
     const node = group(g, x, 0, z)
     node.rotation.z = rot
     const r = h * 0.19
-    drum(node, 0x00bde6, 0, h * 0.35, 0, r, r * 0.83, h * 0.78, 5)
-    drum(node, 0x64fffd, 0, h * 0.86, 0, 0, r, h * 0.26, 5)
+    drum(node, gem(0x00bde6), 0, h * 0.35, 0, r, r * 0.83, h * 0.78, 5)
+    drum(node, gem(0x64fffd), 0, h * 0.86, 0, 0, r, h * 0.26, 5)
     drum(node, lightIce, 0, h * 0.36, r * 0.85, 0.019, 0.014, h * 0.689, 4)
   }
   bakeStatic(g)

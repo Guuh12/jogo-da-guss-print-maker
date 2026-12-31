@@ -39,7 +39,7 @@ test('O jogo começa na horizontal e com gráficos altos', () => {
   assert.match(read('src/styles/style.css'), /#turnPhone \{ display: flex \}/)
 })
 
-test('O início aponta só para a Ruína A, a Lua mantém mochila e barras, e som e exportação ficam à mão', () => {
+test('O início aponta só para a Ruína A, a Lua mantém mochila e barras, e som e mundos ficam à mão', () => {
   const page = read('src/index.html')
   const game = read('src/game.js')
   const css = read('src/styles/Story.css')
@@ -49,7 +49,7 @@ test('O início aponta só para a Ruína A, a Lua mantém mochila e barras, e so
   assert.doesNotMatch(css, /#hud\.lunar :is\([^)]*#meters/)
   assert.doesNotMatch(css, /#hud\.lunar :is\([^)]*#bagbtn/)
   assert.match(page, /id="pauseSound"/)
-  assert.match(read('src/ui/Worlds.js'), /Exportar/)
+  assert.match(read('src/index.html'), /id="pauseSound"[\s\S]*data-show="worlds"/)
   assert.match(read('src/workshop/Building.js'), /buildCard/)
   assert.match(read('src/workshop/Building.js'), /pieceThumb/)
   assert.match(read('src/workshop/BuildArt.js'), /pieceArt/)
@@ -69,7 +69,7 @@ test('A política de privacidade aparece inteira dentro do jogo', () => {
   const source = read('PRIVACIDADE.md')
   const html = privacyHtml(source)
   assert.equal(html.match(/<h2>/g).length, source.match(/^## /gm).length)
-  assert.ok(html.includes('<a href="https://github.com/'))
+  assert.ok(html.includes('<a href="https://sites.google.com/view/polticadeprivacidadegussmakerv/in%C3%ADcio">'))
   // Nenhuma marca do Markdown pode sobrar no texto.
   assert.ok(!/\*\*|`|\]\(|^#/m.test(html))
   assert.equal(privacyHtml('a <b> & c'), '<p>a &lt;b&gt; &amp; c</p>')

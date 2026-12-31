@@ -1,6 +1,6 @@
 # Política de Privacidade • Guss Makerverse
 
-Última atualização: 22 de dezembro de 2026
+Última atualização: 31 de dezembro de 2026
 
 Esta política vale para o jogo **Guss Makerverse** (`com.gussprintmaker_makerverse`), criado por **Guss Print Maker**.
 
@@ -16,7 +16,7 @@ O app Android não pede acesso à internet, à localização, à câmera, ao mic
 
 Os mundos, com os nomes que você der a eles, e as preferências (som, controles e gráficos) ficam guardados no aparelho, na área reservada do jogo.
 
-Se você usar **Exportar partida**, o jogo grava um arquivo JSON no local que você escolher. Esse arquivo contém apenas o progresso do jogo. Se o local escolhido for um serviço de nuvem, valem as regras desse serviço. Em **Importar arquivo**, o jogo lê somente o arquivo que você selecionar.
+O jogo salva sozinho enquanto você joga. Não é preciso escolher arquivo nem pasta.
 
 ## Backup do Android
 
@@ -32,4 +32,4 @@ Como nenhum dado é coletado, isso também vale para crianças.
 
 ## Alterações e contato
 
-Mudanças nesta política serão publicadas na [página da política](https://github.com/Guuh12/jogo-da-guss-print-maker/blob/main/PRIVACIDADE.md), com a nova data. Para dúvidas, abra uma mensagem em [Issues do projeto](https://github.com/Guuh12/jogo-da-guss-print-maker/issues).
+Mudanças nesta política serão publicadas na [página da política](https://sites.google.com/view/polticadeprivacidadegussmakerv/in%C3%ADcio), com a nova data. Para dúvidas, abra uma mensagem em [Issues do projeto](https://github.com/Guuh12/jogo-da-guss-print-maker/issues).

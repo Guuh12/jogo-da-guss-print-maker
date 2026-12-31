@@ -75,7 +75,6 @@ export function interfacePanels(){
     $('hud').inert=!!name
     if(!name)return
     if(name==='paused')summary($('pauseInfo'),s)
-    if(name==='transfer')summary($('saveInfo'),s)
     if(name==='controls')guide(touch?'touch':'keys')
     if(name==='config'){meter();qualityHelp()}
     const title=$(name).querySelector('h1')?.textContent||'Guss Makerverse'

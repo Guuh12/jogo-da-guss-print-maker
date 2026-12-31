@@ -1,5 +1,6 @@
 import { coldLimit, coldFactor } from '../core/Balance.js'
 import { regionAt, ground, SEA } from '../world/terrain.js'
+import { dayLight } from '../world/expedition.js'
 import { capacity, names, supplies } from '../inventory/survival.js'
 
 // Os índices são os da versão 0.8. Não reordenar em novas versões.
@@ -66,7 +67,7 @@ export function baseAnchor(m, id, station) {
 }
 export function powered(s) {
   return s.maker.atBase.includes(BLUBI) ||
-    s.maker.base.some(b => b.k === 8 || (b.k === 7 && Math.cos(s.time * Math.PI / 120) > 0))
+    s.maker.base.some(b => b.k === 8 || (b.k === 7 && dayLight(s.time) > 0))
 }
 export function printRate(m) {
   return ((1 + m.level) / 2) * (m.atBase.includes(PYRON) ? 2 : 1)

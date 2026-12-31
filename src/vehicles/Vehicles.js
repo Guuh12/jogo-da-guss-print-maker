@@ -1,12 +1,13 @@
 import { lowBattery } from '../core/Balance.js'
 import { SEA, ground } from '../world/terrain.js'
+import { dayLight } from '../world/expedition.js'
 import { BOARD, BUGGY, vehicleName, radius, rideHeight, walkablePath, safeExit, canDrive, steer, resetMotion, transfer } from './Drive.js'
 import { makeRovers } from './Rovers.js'
 import { icon } from '../inventory/Inventory.js'
 import { names } from '../inventory/survival.js'
 const $=id=>document.getElementById(id)
 const dist=(s,p)=>Math.hypot(s.x-p.x,s.z-p.z)
-const night=s=>Math.cos(s.time*Math.PI/120)<.18
+const night=s=>dayLight(s.time)<.18
 
 export function Vehicles(scene,map,get,motion,keys,{save,toast,open,close,refresh}) {
   const drawModels=makeRovers(scene)

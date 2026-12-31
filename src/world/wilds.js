@@ -1,7 +1,7 @@
 import { foliage, cascadeMaterial } from '../graphics/ArtDirection.js'
 import { starship } from '../story/Starship.js'
 import * as T from 'three'
-import { group, mat, mesh, ball, drum, ring, light, put, box, bakeStatic } from '../graphics/models.js'
+import { group, mat, mesh, ball, drum, ring, light, put, box, bark, wood, stone as rocky, metal, gem, leafy, bakeStatic } from '../graphics/models.js'
 import { ground, zone, SEA, falls, caves, ship, onPlot } from './terrain.js'
 import { pickups } from './expedition.js'
 const { PI, sin, cos, hypot, abs, max } = Math
@@ -13,42 +13,43 @@ export const clearSite = (x, z) =>
 const ice = light(0xb5ffff),
   amber = light(0xffae39),
   jade = light(0x77ffc3)
+const stoneSnow = mat(0xc4faff)
 function prototype(i) {
   const p = new T.Group()
   if (i === 1) {
-    drum(p, 0x835683, 0, 1.32, 0, 0.21, 0.37, 2.7, 8)
+    drum(p, bark(0x835683), 0, 1.32, 0, 0.21, 0.37, 2.7, 8)
     for (let k = 0; k < 3; k++) {
-      drum(p, 0x317eaa, 0, 2.6 + k, 0, 0.05, 1.7 - 0.32 * k, 2.44, 9)
-      drum(p, 0xc4faff, 0, 2.86 + k, 0, 0.01, 1.48 - 0.3 * k, 2.16, 9)
+      drum(p, leafy(0x317eaa), 0, 2.6 + k, 0, 0.05, 1.7 - 0.32 * k, 2.44, 9)
+      drum(p, stoneSnow, 0, 2.86 + k, 0, 0.01, 1.48 - 0.3 * k, 2.16, 9)
     }
   } else if (i === 2) {
-    drum(p, 0x339781, 0, 1.51, 0, 0.35, 0.44, 3.14, 8)
-    ball(p, 0x42bd88, 0, 3.07, 0, 0.36, 0.34, 0.36, 8)
+    drum(p, bark(0x339781), 0, 1.51, 0, 0.35, 0.44, 3.14, 8)
+    ball(p, leafy(0x42bd88), 0, 3.07, 0, 0.36, 0.34, 0.36, 8)
     for (const s of [-1, 1]) {
-      drum(p, 0x50be91, s * 0.63, 1.1 + s * 0.32, 0, 0.19, 0.24, 1.45, 7).rotation.z = -s * 0.975
-      drum(p, 0x50be91, s * 1.16, 1.92 + s * 0.32, 0, 0.21, 0.2, 1.02, 7)
+      drum(p, bark(0x50be91), s * 0.63, 1.1 + s * 0.32, 0, 0.19, 0.24, 1.45, 7).rotation.z = -s * 0.975
+      drum(p, bark(0x50be91), s * 1.16, 1.92 + s * 0.32, 0, 0.21, 0.2, 1.02, 7)
       ball(p, 0xff4e55, s * 1.16, 2.43 + s * 0.32, 0, 0.24, 0.16, 0.24, 7)
     }
   } else if (i === 3) {
     for (let a = 0; a < 5; a++) {
       const r = a === 0 ? 0 : 0.68,
         h = a === 0 ? 3.6 : 1.64 + 0.42 * sin(a * 5)
-      drum(p, 0x332643, r * sin(a * 1.6), h / 2 - 0.22, r * cos(a * 1.6), 0.45, 0.56, h, 6)
+      drum(p, rocky(0x3d2e50), r * sin(a * 1.6), h / 2 - 0.22, r * cos(a * 1.6), 0.45, 0.56, h, 6)
       drum(p, amber, r * sin(a * 1.6), h - 0.22, r * cos(a * 1.6), 0.43, 0.44, 0.053, 6)
     }
   } else if (i === 4) {
-    drum(p, 0x6b6abc, 0, 1.45, 0, 0.39, 0.52, 3.16, 9)
+    drum(p, bark(0x6b6abc), 0, 1.45, 0, 0.39, 0.52, 3.16, 9)
     ball(p, jade, 0, 2.78, 0, 1.92, 0.39, 1.92, 12)
-    ball(p, 0x4834ba, 0, 3.13, 0, 2, 1.05, 2, 12)
+    ball(p, leafy(0x4834ba), 0, 3.13, 0, 2, 1.05, 2, 12)
     for (let j = 0; j < 8; j++)
       ball(p, jade, 1.38 * cos((j * PI) / 4), 3.83, 1.38 * sin((j * PI) / 4), 0.21, 0.142, 0.21, 7)
     ring(p, ice, 0, 1.91, 0, 0.47, 0.067).rotation.x = PI / 2
   } else {
-    drum(p, 0x593978, 0, 1.8, 0, 0.21, 0.37, 3.9, 7)
+    drum(p, bark(0x593978), 0, 1.8, 0, 0.21, 0.37, 3.9, 7)
     for (const sign of [-1, 1])
       ball(
         p,
-        sign > 0 ? 0xf056ae : 0x972ed0,
+        leafy(sign > 0 ? 0xf056ae : 0x972ed0),
         sign * 0.54,
         3.4 + sign * 0.42,
         0,
@@ -166,7 +167,7 @@ export function wilderness(scene, shine, visibility, art) {
     }
   }
   for (const [color, {geo, list}] of details) {
-    const obj = new T.InstancedMesh(geo, mat(color), list.length)
+    const obj = new T.InstancedMesh(geo, geo === stone ? rocky(color) : mat(color), list.length)
     list.forEach((matrix, j) => obj.setMatrixAt(j, matrix))
     obj.userData.detail = true
     scene.add(obj)
@@ -178,18 +179,18 @@ export function wilderness(scene, shine, visibility, art) {
     for (let k = -1; k <= 1; k += 2) {
       for (let n = 0; n < 4; n++) {
         const h = 4.9 + 0.9 * rand()
-        drum(shell, 0x49345e, k * 4.3, h * 0.5 - 0.3, n * 2.36 - 3.8, 1.64, 1.56, h, 7)
+        drum(shell, rocky(0x49345e), k * 4.3, h * 0.5 - 0.3, n * 2.36 - 3.8, 1.64, 1.56, h, 7)
         collider(x + k * 4.3, z + n * 2.36 - 3.8, 0.97, 1.1 + h, 1.61)
       }
     }
-    box(shell, 0x533973, 0, 2.25, -4.7, 9, 5.35, 2.9, 0.55)
+    box(shell, rocky(0x533973), 0, 2.25, -4.7, 9, 5.35, 2.9, 0.55)
     collider(x, z - 4.7, 1, 6.3, 0, 4.5, 1.45)
-    box(shell, 0x62407c, 0, 5.32, 0, 10.65, 2.65, 9.74, 1.11)
+    box(shell, rocky(0x62407c), 0, 5.32, 0, 10.65, 2.65, 9.74, 1.11)
     collider(x, z, 5.4, 8.05, 0, 5.25, 4.84)
     for (let i = 0; i < 13; i++)
       drum(
         shell,
-        i % 3 ? 0x397aa7 : ice,
+        i % 3 ? gem(0x397aa7) : ice,
         rand() * 5 - 2.5,
         3.77,
         rand() * 6 - 3,
@@ -206,7 +207,7 @@ export function wilderness(scene, shine, visibility, art) {
   for (const [x, z] of falls) {
     const ledge = group(scene, x, 0, z)
     // Anchor the lip in the cliff, with the lower edge submerged in the lake.
-    box(ledge, 0x4e5887, 0, 2.14, -0.23, 8.54, 10.47, 2.7, 0.21)
+    box(ledge, rocky(0x4e5887), 0, 2.14, -0.23, 8.54, 10.47, 2.7, 0.21)
     collider(x, z, -3.4, 7.375, 0, 4.27, 1.35)
     box(ledge, 0x2bcced, 0, 7.51, -2.2, 5.8, 0.31, 7.31, 0.14)
     collider(x, z - 2.2, 7.32, 7.66, 0, 2.9, 3.61)
@@ -231,7 +232,7 @@ export function wilderness(scene, shine, visibility, art) {
         const roof = 8.13 - i * 1.14 + 0.63 * rand()
         const rock = drum(
           ledge,
-          i % 2 ? 0x5a507c : 0x443766,
+          rocky(i % 2 ? 0x5a507c : 0x443766),
           ox,
           (roof - 3.54) * 0.5,
           oz,
@@ -268,7 +269,7 @@ export function wilderness(scene, shine, visibility, art) {
         }
         const near = 1.55 + rand() * 0.48
         const height = rand() * 1.38 + 0.52
-        const base = mesh(ledge, stone, 0x554576, ox, SEA - 0.11, oz + near)
+        const base = mesh(ledge, stone, rocky(0x554576), ox, SEA - 0.11, oz + near)
         base.scale.set(1.17, height, 1.12)
         collider(x + ox, z + oz + near, SEA - 1, SEA - 0.11 + height * 0.9, 1.07)
       }
@@ -368,16 +369,19 @@ export function wilderness(scene, shine, visibility, art) {
       for (let j = 0; j < 3; j++) {
         const a = (j % 2) * 0.61 - 0.3,
           b = j === 2 ? 0.54 : 0.01
-        drum(prop, 0x874228, j === 2 ? 0 : a, b, 0, 0.31, 0.31, 1.36, 9).rotation.x = PI / 2
-        drum(prop, 0xffc477, j === 2 ? 0 : a, b, 0.687, 0.25, 0.25, 0.03, 9).rotation.x = PI / 2
+        drum(prop, bark(0x874228), j === 2 ? 0 : a, b, 0, 0.31, 0.31, 1.36, 9).rotation.x = PI / 2
+        for (const s of [-1, 1]) {
+          drum(prop, wood(0xffc477), j === 2 ? 0 : a, b, s * 0.687, 0.25, 0.25, 0.03, 9).rotation.x = PI / 2
+          drum(prop, bark(0xc98a4c), j === 2 ? 0 : a, b, s * 0.704, 0.12, 0.12, 0.012, 9).rotation.x = PI / 2
+        }
       }
     } else if (type === 4) {
-      drum(prop, 0xb399ff, 0, 0.15, 0, 0.22, 0.3, 0.95, 10)
-      ball(prop, m, 0, 0.66, 0, 0.8, 0.45, 0.8)
+      drum(prop, bark(0xb399ff), 0, 0.15, 0, 0.22, 0.3, 0.95, 10)
+      ball(prop, leafy(color), 0, 0.66, 0, 0.8, 0.45, 0.8)
       for (let i = 0; i < 6; i++) ball(prop, ice, 0.56 * sin(i), 0.96, 0.56 * cos(i), 0.082)
     } else if (type === 5) {
-      ball(prop, 0xcc86ff, 0, -0.2, 0, 0.83, 0.21, 0.84)
-      ball(prop, m, 0, 0.28, 0, 0.515)
+      ball(prop, rocky(0xcc86ff), 0, -0.2, 0, 0.83, 0.21, 0.84)
+      ball(prop, gem(color), 0, 0.28, 0, 0.515)
     } else {
       for (let j = -1; j <= 1; j++) {
         const h = j === 0 ? 1.15 : 0.65
@@ -385,7 +389,7 @@ export function wilderness(scene, shine, visibility, art) {
         node.rotation.z = -j * 0.43
         drum(
           node,
-          type === 3 ? 0x2c193e : type === 1 ? 0x2a9dcc : 0xc34414,
+          type === 3 ? gem(0x3a2352) : type === 1 ? gem(0x2a9dcc) : metal(0xd0602a),
           0,
           h * 0.48,
           0,
@@ -394,7 +398,7 @@ export function wilderness(scene, shine, visibility, art) {
           h,
           6,
         )
-        drum(node, m, 0, h + 0.16, 0, 0.035, 0.29, 0.38, 6)
+        drum(node, type === 2 ? metal(color) : gem(color), 0, h + 0.16, 0, 0.035, 0.29, 0.38, 6)
       }
     }
     bakeStatic(prop)

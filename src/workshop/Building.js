@@ -3,6 +3,7 @@ import { SHELF, syncShelf } from '../collection/Figures.js'
 import { powered, BLUBI } from '../companions/companions.js'
 import * as T from 'three'
 import { EDGE, ground, SEA, ship, onPad } from '../world/terrain.js'
+import { DAY } from '../world/expedition.js'
 import { blocks, structure, solid } from './modules.js'
 import { capacity, names } from '../inventory/survival.js'
 import { icon } from '../inventory/ItemArt.js'
@@ -13,7 +14,7 @@ const $ = (id) => document.getElementById(id)
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 
 export function Building(scene, map, get, api) {
-  const { close, toast, save, refresh, station, islands, collision } = api
+  const { close, toast, saveSoon, refresh, station, islands, collision } = api
   const fixed = map.solids.slice()
   const blocked = [...map.pickupSites, ...map.obstacles, ...fixed]
   const built = group(scene)
@@ -32,6 +33,7 @@ export function Building(scene, map, get, api) {
         (touch
           ? 'Escolha uma peça e arraste o cenário para mirar. Toque em Girar para ajustar e em Construir para confirmar.'
           : 'Escolha a peça e mire com a câmera. R gira, E confirma.') +
+        ' A peça continua na mão até você trocar ou guardar.' +
         ' Paredes, portas, janelas e tetos precisam de piso.' +
         '<div class="buildStock">' +
         stockIds.map((id) => '<span>' + icon(id) + '<b>' + u[id] + '</b><small>' + names[id] + '</small></span>').join('') +
@@ -87,7 +89,7 @@ export function Building(scene, map, get, api) {
       }
       if (k === 6)
         button('Dormir 12 horas', () => {
-          s.time += 120
+          s.time += DAY / 2
           s.bag.energy = 100
           s.bag.winded = false
           close()
@@ -158,10 +160,16 @@ export function Building(scene, map, get, api) {
     ghost = null
     $('blueprint').hidden = true
   }
+  function held() {
+    const [name, , id] = blocks[placing]
+    $('held').innerHTML = piece(placing) + '<div><strong>' + name + '</strong><span>' +
+      icon(id) + stock()[id] + ' ' + names[id] + '</span></div>'
+  }
+  // A rotação se mantém ao trocar de peça.
   function preview(k) {
     cancel()
     placing = k
-    rotation = 0
+    held()
     ghost = structure({ x: 0, y: 0, z: 0, k, r: 0 }, true)
     const tint = new T.MeshBasicMaterial({ transparent: true, opacity: 0.5, depthWrite: false })
     ghost.traverse(o => {
@@ -249,16 +257,28 @@ export function Building(scene, map, get, api) {
     if (!ghost) return
     position()
     if (!can) return
-    stock()[blocks[placing][2]]--
+    const id = blocks[placing][2]
+    stock()[id]--
     m().base.push(site)
-    cancel()
     rebuild()
     refresh()
-    save()
-    toast('Construção concluída')
+    saveSoon()
+    api.knock()
+    // A peça só sai da mão quando não dá para colocar outra igual.
+    if (m().base.length >= 100) {
+      cancel()
+      toast('Limite de 100 peças alcançado')
+    } else if (!stock()[id]) {
+      cancel()
+      toast('Acabou: ' + names[id] + ' · colete mais ou escolha outra peça')
+    } else {
+      held()
+      position()
+    }
   }
   $('cancelIt').onclick = cancel
   $('placeIt').onclick = place
+  $('swapIt').onclick = () => api.choose()
   $('rotate').onclick = () => (rotation = (rotation + 1) % 4)
 
   function update(s) {

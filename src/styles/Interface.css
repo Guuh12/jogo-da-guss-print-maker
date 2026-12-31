@@ -337,9 +337,8 @@ html:not(.touch) #statusGroup #tools{flex-wrap:wrap;gap:.45em}
 .world span svg{width:18px;height:18px;flex:none;color:var(--ice)}
 .world div{display:flex;gap:8px;margin-top:auto}
 #modal .world button{margin:0;min-height:44px;padding:8px;font-size:15px;box-shadow:0 3px 0 #07112b;width:auto;flex:1}
-#modal .world .dump{flex:none;font-size:13px;padding-inline:10px}
 #modal .world .erase{flex:none;color:#ffbaa6;border-color:#f996875e;background:#3a2b4c;font-size:13px;padding-inline:12px}
-#worldExport{min-height:1.2em;margin-top:10px;color:#ffbaa6;text-align:center}
+.worldNote{margin:12px 0 0;color:var(--muted);text-align:center;font-size:13px}
 #modal .world.empty button{flex:none;padding-inline:18px}
 #modal #worlds>.gold{max-width:270px;min-height:44px;margin:18px auto 4px;padding:.7em;font-size:16px}
 @media(max-width:740px){

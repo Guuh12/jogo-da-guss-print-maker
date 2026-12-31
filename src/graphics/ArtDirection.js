@@ -26,6 +26,8 @@ export function brushTexture() {
   }
   const texture = new T.DataTexture(data,side,side)
   texture.wrapS = texture.wrapT = T.RepeatWrapping
+  // O ruído não é cor: sem isso o Three pode clarear os valores ao gerar a textura.
+  texture.colorSpace = T.NoColorSpace
   texture.generateMipmaps = true
   texture.minFilter = T.LinearMipmapLinearFilter
   texture.magFilter = T.LinearFilter
@@ -60,6 +62,7 @@ export function artDirection() {
     uniforms.day.value=sun
     uniforms.dusk.value=4*sun*(1-sun)
     uniforms.economy.value=!!low
+    surfaceDetail.value=low ? 0 : 1
     uniforms.cloudCover.value += (cover-uniforms.cloudCover.value)*fade
     uniforms.horizon.value.copy(fog.color).convertLinearToSRGB()
     uniforms.playerXZ.value.set(s.x,s.z)
@@ -232,6 +235,76 @@ export function foliage(root,biome) {
     }
   }
   return root
+}
+
+// Textura dos objetos e itens. Usa a posição local, sem UV nem imagem extra,
+// e some à distância. Nos gráficos econômicos ela fica desligada.
+export const SURFACE = { plain:0, wood:1, bark:2, stone:3, metal:4, gem:5, leaf:6, cloth:7, planks:8 }
+const surfaceDetail = {value:1}
+let surfaceBrush
+export function surfaced(material, kind = null) {
+  // Sem kind, o tipo vem do atributo gravado em cada vértice por bakeStatic.
+  const baked = kind === null
+  if (!baked) material.userData.surface = kind
+  material.onBeforeCompile = shader => {
+    shader.uniforms.surfaceBrush = {value: surfaceBrush ??= brushTexture()}
+    shader.uniforms.surfaceDetail = surfaceDetail
+    if (!baked) shader.uniforms.surfaceKind = {value:kind}
+    const vary = 'varying vec3 grainAt,grainUp;\n'+(baked ? 'varying float surfaceKind;\n' : '')
+    shader.vertexShader = vary+(baked ? 'attribute float surface;\n' : '')+shader.vertexShader.replace(
+      '#include <begin_vertex>', `#include <begin_vertex>
+      grainAt=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
+      grainUp=normal;${baked ? 'surfaceKind=surface;' : ''}`)
+    shader.fragmentShader = vary+(baked ? '' : 'uniform float surfaceKind;\n')+
+      'uniform sampler2D surfaceBrush; uniform float surfaceDetail;\n'+
+      shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      float far=length(vViewPosition);
+      float near=surfaceDetail*(1.-smoothstep(15.,34.,far));
+      float kind=floor(surfaceKind+.5);
+      if(kind==5.) totalEmissiveRadiance+=diffuseColor.rgb*.34;
+      if(kind==6.) totalEmissiveRadiance+=diffuseColor.rgb*.12;
+      if(near>0.){
+        vec3 side=abs(grainUp);
+        bool top=side.y>max(side.x,side.z);
+        vec2 at=top ? grainAt.xz : side.x>side.z ? grainAt.zy : grainAt.xy;
+        vec2 scale=vec2(.55);
+        if(kind==1.||kind==8.) scale=top ? vec2(1.9,.16) : side.x>side.z ? vec2(.16,1.9) : vec2(1.1);
+        if(kind==2.) scale=top ? vec2(.9) : vec2(1.7,.2);
+        if(kind==4.) scale=vec2(.12,1.5);
+        if(kind==7.) scale=vec2(1.3);
+        vec4 ink=texture2D(surfaceBrush,at*scale);
+        float tone=.13*(ink.r-.5)+.10*(ink.g-.5);
+        if(kind==1.||kind==2.||kind==8.){
+          float vein=smoothstep(.42,.62,ink.g);
+          tone=.46*(vein-.5)+.30*(ink.r-.5);
+          if(kind==8.){
+            float gap=abs(fract((top ? at.x : at.y)/.488+.5)-.5)*.488;
+            tone-=.42*(1.-smoothstep(.012,.03,gap));
+          }
+        }else if(kind==3.){
+          float crack=1.-smoothstep(.0,.05,abs(ink.r-.5+.12*(ink.g-.5)));
+          tone=.55*(ink.r-.5)+.36*(ink.g-.5)-.24*crack+.20*smoothstep(.93,.99,ink.a)*(1.-smoothstep(6.,16.,far));
+        }else if(kind==4.){
+          tone=.34*(ink.g-.5)+.22*(ink.b-.5);
+        }else if(kind==5.){
+          tone=.5*smoothstep(.5,.66,ink.r)-.12+.22*(ink.g-.5);
+        }else if(kind==6.){
+          tone=.42*(ink.r-.5)+.40*(ink.g-.5);
+        }else if(kind==7.){
+          tone=.05*(sin(at.x*62.)+sin(at.y*62.))*(1.-smoothstep(4.,9.,far))+.2*(ink.g-.5);
+        }
+        diffuseColor.rgb*=1.+near*tone;
+      }`).replace('#include <opaque_fragment>', `
+      if(near>0. && (kind==4.||kind==5.)){
+        vec3 eye=normalize(vViewPosition);
+        float rim=pow(1.-clamp(dot(normal,eye),0.,1.),3.);
+        float shine=pow(max(0.,dot(normal,normalize(eye+vec3(-.35,.75,.3)))),26.);
+        outgoingLight+=near*(kind==5. ? .55*rim+.6*shine : .16*rim+.34*shine)*mix(vec3(1.),diffuseColor.rgb,.45);
+      }
+      #include <opaque_fragment>`)
+  }
+  material.customProgramCacheKey = () => 'surface-'+(baked ? 'vertex' : 'uniform')
+  return material
 }
 
 // O realce só pertence à plumagem. Preserva a paleta dos equipamentos

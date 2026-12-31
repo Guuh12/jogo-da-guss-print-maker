@@ -61,10 +61,6 @@ export function mainMenu({ getProgress, start, open, reduced }) {
   }
   el('start').onclick = () => start(false)
   el('newGame').onclick = () => getProgress() ? open('worlds') : start(true)
-  el('loadGame').onclick = () => {
-    open('transfer')
-    el('upload').click()
-  }
   el('showCollection').onclick = () => open('inventory')
 
   // CSS interpola os alvos sem um segundo loop de animação no menu.

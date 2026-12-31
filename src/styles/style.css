@@ -1702,3 +1702,66 @@ article:has(#inventory:not([hidden])) {
     bottom: calc(var(--bottom) + 54px);
   }
 }
+
+/* Peça na mão durante a construção contínua. */
+#held {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 0.75em;
+  border: 1px solid #ffdf5299;
+  background: #161840ed;
+  line-height: 1.2;
+}
+#held .pieceArt { width: 36px; height: 36px; stroke: none; }
+#held strong { display: block; font-size: 1em; }
+#held span { display: flex; align-items: center; gap: 4px; color: #cbd6f5; font-size: 0.88em; }
+#held span svg { width: 15px; height: 15px; stroke: none; }
+
+/* Ação ao alcance do polegar direito, logo acima do pulo. O centro fica livre. */
+.touch #hud { --action: calc(var(--bottom) + 150px); }
+.touch #prompt,
+.touch #blueprint #placeIt {
+  left: auto;
+  right: calc(var(--right) + 14px);
+  bottom: var(--action);
+  z-index: 3;
+  transform: none;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  min-width: 112px;
+  min-height: 56px;
+  max-width: min(36vw, 220px);
+  padding: 8px 16px;
+  border-radius: 18px;
+  font-size: 14px;
+  transition: none;
+}
+.touch #prompt:hover { transform: none; }
+.touch #prompt:active,
+.touch #blueprint #placeIt:active { transform: scale(0.94); }
+.touch #blueprint {
+  left: 0;
+  right: 0;
+  transform: none;
+  justify-content: center;
+}
+.touch #blueprint #placeIt {
+  position: absolute;
+  bottom: calc(var(--action) - var(--bottom));
+}
+.touch #blueprint button span { display: none; }
+.touch #hud.driving #prompt {
+  left: auto;
+  right: calc(var(--right) + 14px);
+  bottom: calc(var(--bottom) + 60px);
+  max-width: min(36vw, 220px);
+  transform: none;
+}
+.touch #hud.studio #prompt { right: auto; min-width: 0; }
+@media (orientation: landscape) {
+  .touch #hud { --action: calc(var(--bottom) + 88px); }
+  .touch #held { font-size: 11px; }
+}

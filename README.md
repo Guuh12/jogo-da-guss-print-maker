@@ -21,7 +21,7 @@ O jogo guarda até **três mundos**, cada um com sua história, base e mochila. 
 
 Os mundos ficam no aparelho. Se o backup do Android estiver ativado, o sistema também guarda uma cópia na conta Google do jogador e a devolve ao reinstalar o app ou trocar de celular. Esse backup costuma ocorrer uma vez por dia, então o progresso mais recente pode não estar nele.
 
-Para levar uma partida na hora, abra a pausa e escolha **Salvamentos** e **Exportar partida (.JSON)**. No outro aparelho, escolha **Carregar Save (.JSON)** no menu, selecione o arquivo, confira o resumo e toque em **Usar partida importada**. Ela vai para um espaço vazio. Se os três estiverem ocupados, substitui o mundo atual.
+O jogo salva sozinho. Não é preciso exportar arquivo nem escolher pasta. Para trocar de mundo, use **Meus mundos**.
 
 ## Expansão da 1.6.1
 
@@ -257,7 +257,7 @@ Os cinco petiscos novos ficam no menu Pets. A erva solar continua na mochila e t
 
 ## Partidas
 
-Abra a pausa com Esc ou o botão de pausa e escolha **Salvamentos**. Também há acesso nas opções iniciais. Exporte o JSON antes de trocar de aparelho ou desinstalar o app. O jogo não envia partidas a um servidor.
+O jogo salva sozinho. A pausa mostra **Meus mundos**. O jogo não envia partidas a um servidor.
 
 - O relógio conta 120 segundos de jogo ativo, sem contar menus ou o avanço de tempo da cama. O ícone de disquete com “Salvo” confirma o automático. Operações como coleta, construção, impressão concluída, pausa e saída também gravam o progresso.
 - Cada mundo usa uma chave local própria, que não muda com a versão. O sistema tenta carregar a cópia principal e depois o backup da gravação anterior. No Mundo 1, tenta em seguida as chaves da 1.6.1, da 1.6, da 1.5, da 1.4, da 1.3, da 1.2, da 1.1, da 1.0, da 0.9.1, da edição Veículos e das séries 0.9, 0.8 e 0.7, se disponíveis na origem atual. Se o navegador bloquear a gravação, exporte manualmente antes de sair.

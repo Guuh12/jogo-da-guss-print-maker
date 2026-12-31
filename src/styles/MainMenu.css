@@ -82,7 +82,9 @@
   width:74%;
   transition-duration:.55s;
 }
-.saveActions,.utilities {display:grid;gap:var(--space)}
+.saveActions {display:grid}
+.saveActions,.utilities {gap:var(--space)}
+.utilities {display:grid}
 .utilities {grid-template-columns:repeat(2,minmax(0,1fr))}
 #menu button {
   font-weight:900;
@@ -103,7 +105,6 @@
 #menu button:not(.gold) svg {color:#a5f5ff;stroke-width:2.05}
 #menu .utilities button {font-size:.92em;height:2.85em;gap:.44em}
 #menu #newGame svg {color:#ffdb86}
-#menu #loadGame small {display:inline;font-size:.8em;letter-spacing:.02em;color:#bed3ff}
 #menu #start {
   font:400 1.39em Titan;
   border:2px solid #fff496;
@@ -204,7 +205,6 @@
 #intro #menu button:active,#corner button:active {transform:scale(.97);filter:brightness(.96)}
 #resetInfo {color:#90f9ff;background:#1217349c;border-radius:.8em;padding:.6em;margin-bottom:1em;font-size:.89em}
 #reset #erase {background:#793752;border-color:#ff9678}
-#reset #keepCopy {font-size:.9em}
 #inventory[data-preview] :is(#bagTabs,#gameHint),#inventory:not([data-preview]) #menuHint {display:none}
 #inventory[data-preview] #albumDetail {position:sticky;top:0;z-index:1}
 
@@ -242,7 +242,6 @@
   #menu {top:45%;left:max(25%,calc(21vw + env(safe-area-inset-left)));gap:1.7vh;width:min(45vw,77vh)}
   #menu nav {width:100%;font-size:clamp(12px,3.55vh,17px);--space:1.9vh}
   #logoLayer {width:min(100%,53vh)}
-  .saveActions {grid-template-columns: .83fr 1.4fr}
   #menu .saveActions button {font-size:min(.89em,1.96vw);padding:0 .25em;gap:.32em;height:3.18em}
   #menu #showCollection {height:3em;margin-top:0}
   #menu #start {font-size:min(1.39em,3.52vw)}
@@ -255,7 +254,6 @@
   #menu {width:48vw;left:26%;gap:1.3vh}
   #menu nav {font-size:2.45vw}
   #menu button:not(.gold) {min-height:30px}
-  #menu .saveActions svg {display:none}
   #menu .saveActions button {font-size:2.36vw}
 }
 @media(max-height:355px) and (orientation:landscape) {

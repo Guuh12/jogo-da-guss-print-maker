@@ -17,8 +17,11 @@ export function cameraCutaway(focus, terrain = null) {
       )
         return
       if (!variants.has(o.material)) {
-        const mat = o.material.clone()
-        mat.onBeforeCompile = (shader) => {
+        const source = o.material, mat = source.clone()
+        // O recorte se soma à textura do objeto em vez de substituí-la.
+        mat.customProgramCacheKey = () => 'cutaway-' + source.customProgramCacheKey()
+        mat.onBeforeCompile = (shader, renderer) => {
+          source.onBeforeCompile(shader, renderer)
           shader.uniforms.gussCenter = focus
           shader.vertexShader =
             'varying vec3 cameraPoint;\n' +

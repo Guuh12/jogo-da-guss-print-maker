@@ -85,19 +85,23 @@ export function expeditionTarget(s) {
   }
   return point === ship ? { ...ship, name: 'Nave', y: 4 } : point
 }
+// Um dia completo dura 6 minutos reais.
+export const DAY = 360
+export const dayLight = (time) => Math.cos((Math.PI * 2 * time) / DAY)
 export function atmosphere(time, x, z) {
-  const angle = (Math.PI * 2 * time) / 240
+  const angle = (Math.PI * 2 * time) / DAY
   const sun = Math.min(1, Math.max(0, 0.5 + 0.74 * Math.cos(angle)))
-  const phase = time % 120
+  const half = DAY / 2
+  const phase = time % half
   const weather =
-    phase >= 33 && phase < 53
+    phase >= half * (33 / 120) && phase < half * (53 / 120)
       ? regionAt(x, z) === 1
         ? 'Neve'
         : 'Chuva'
-      : phase >= 87 && phase < 105
+      : phase >= half * (87 / 120) && phase < half * (105 / 120)
         ? 'Tempestade espacial'
         : ''
-  const mins = Math.floor((720 + time * 6) % 1440)
+  const mins = Math.floor((720 + time * (1440 / DAY)) % 1440)
   const clock =
     String(Math.floor(mins / 60)).padStart(2, '0') + 'h' + String(mins % 60).padStart(2, '0')
   return { angle, sun, weather, clock }

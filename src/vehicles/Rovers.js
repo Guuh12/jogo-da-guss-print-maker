@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { group, box, drum, ring, bakeStatic, light } from '../graphics/models.js'
 import { BOARD, BUGGY, wheels, rayHeight, suspension } from './Drive.js'
+import { dayLight } from '../world/expedition.js'
 
 const dark=0x161e3a, blue=0x2067ed, ice=0xe3f3ff, steel=0x647895, gold=0xff962b
 const cyan=light(0x51fff9), white=light(0xfff4bd), red=light(0xff364a)
@@ -208,7 +209,7 @@ export function makeRovers(scene) {
       tire.position.y=.47+h[i]-base
       tire.rotation.set((tire.rotation.x+spin)%(2*Math.PI),i<2 ? -turn : 0,0,'YXZ')
     }
-    const on=m.lights??(Math.cos(s.time*Math.PI/120)<.18)
+    const on=m.lights??(dayLight(s.time)<.18)
     for(const l of lamps) l.intensity=on?76:0
     if(riding){
       body.position.set(0,.827,-.06).applyQuaternion(frame.quaternion)

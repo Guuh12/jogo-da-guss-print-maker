@@ -7,7 +7,7 @@ const when = (time) => time
 
 // Um cartão por espaço. O nome vem do jogador ou de um arquivo importado,
 // por isso entra como valor do campo e nunca como HTML.
-export function worldCards(list, { play, create, rename, erase, dump }) {
+export function worldCards(list, { play, create, rename, erase }) {
   function button(label, className, action) {
     const node = document.createElement('button')
     node.innerHTML = label
@@ -34,11 +34,9 @@ export function worldCards(list, { play, create, rename, erase, dump }) {
     }
     title.onkeydown = (e) => { if (e.key === 'Enter') title.blur() }
     const actions = document.createElement('div')
-    const dumpBtn = button('Exportar', 'dump', () => dump(slot))
-    dumpBtn.setAttribute('aria-label', 'Exportar ' + name)
     const remove = button('Apagar', 'erase', () => erase(slot))
     remove.setAttribute('aria-label', 'Apagar ' + name)
-    actions.append(button(glyph('play') + (current && playing ? 'Continuar' : 'Jogar'), 'play', () => play(slot)), dumpBtn, remove)
+    actions.append(button(glyph('play') + (current && playing ? 'Continuar' : 'Jogar'), 'play', () => play(slot)), remove)
     card.prepend(title)
     card.append(actions)
     return card

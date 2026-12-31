@@ -1,4 +1,4 @@
-import { exportFile, onBack, worldFiles } from './platform/android.js'
+import { onBack, worldFiles } from './platform/android.js'
 import { interfacePanels } from './ui/Interface.js'
 import { newStory, total, objective, has } from './story/StoryData.js'
 import { sites, encounter } from './story/Ruins.js'
@@ -12,8 +12,8 @@ import { collectionBook, lookbook } from './collection/Lookbook.js'
 import { Vehicles } from './vehicles/Vehicles.js'
 import { CameraRig } from './graphics/CameraRig.js'
 import { footsteps } from './graphics/Effects.js'
-import { SaveSystem, importSave, exportSave, saveName, MAX_BYTES } from './core/SaveSystem.js'
-import { version, GAME_VERSION } from './core/version.js'
+import { SaveSystem } from './core/SaveSystem.js'
+import { version } from './core/version.js'
 import { maker } from './workshop/maker.js'
 import { restore } from './core/workshopState.js'
 import { disposeOwned } from './core/resources.js'
@@ -69,7 +69,7 @@ function resetVisuals() {
 }
 const saves = new SaveSystem(undefined, worldFiles)
 const SET = 'guss.makerverse.prefs'
-let iconTimer, importRequest = 0
+let iconTimer
 function read(key) {
   try {
     return JSON.parse(localStorage.getItem(key))
@@ -144,11 +144,19 @@ let stickX = 0,
   jumpId = null
 const { motion, move } = Player(keys, toast, chord)
 const active = () => game && !stack.length && !film
+let saveTimer = null
+// Coletar e construir em sequência gera uma só gravação, fora do instante do toque.
+// Pausar, abrir painéis ou sair do app grava na hora e cancela a espera.
+function saveSoon() {
+  saveTimer ??= setTimeout(save, 1200)
+}
 function save(automatic = false) {
+  clearTimeout(saveTimer)
+  saveTimer = null
   if (!game) return
   saved = structuredClone(state)
   const ok = saves.commit(saved)
-  const message = ok ? 'Partida salva neste aparelho · Automático a cada 2 min' : 'Falha ao salvar. Exporte o JSON pelo menu de pausa.'
+  const message = ok ? 'Jogo salvo sozinho neste aparelho' : 'Não consegui salvar o jogo. Tente de novo daqui a pouco.'
   $('storage').classList.toggle('failed', !ok)
   $('storage').textContent = message
   if (automatic === true || !ok) {
@@ -162,7 +170,7 @@ function save(automatic = false) {
   }
 }
 const audio = gameAudio(settings,station)
-let charts, imported, importedName = '', doomed = null, reaching = 0
+let charts, doomed = null, reaching = 0
 function chord(...args) { audio.chord(...args) }
 for(const event of ['pointerdown','keydown','click'])
   document.addEventListener(event,audio.unlock,{capture:true,passive:true})
@@ -280,10 +288,6 @@ const listWorlds = worldCards($('worldList'), {
     openPanel('reset')
     $('resetInfo').textContent = doomed.name
   },
-  dump(slot) {
-    if (game && slot === saves.slot) save()
-    exportWorld(saves.read(slot), 'worldExport')
-  },
 })
 function panel() {
   if(!active()) audio.pause()
@@ -319,16 +323,6 @@ function openPanel(name) {
       )
       .join('')
   }
-  if (name === 'transfer') {
-    importRequest++
-    $('description').textContent = saved
-      ? 'Guarde um arquivo JSON para continuar em outro aparelho.'
-      : 'Escolha uma partida do Makerverse em formato JSON.'
-    $('download').disabled = !saved
-    $('checkfile').textContent = ''
-    show('confirmLoad', false)
-    imported = null
-  }
   if (name === 'inventory') {
     $('inventory').toggleAttribute('data-preview', !game)
     if (game) {
@@ -357,62 +351,6 @@ $('modal').onclick = (e) => {
   if (e.target === $('modal')) back()
 }
 $('radar').onclick = () => openPanel('chart')
-async function exportWorld(world, notice) {
-  if (!world) return
-  try {
-    await exportFile(
-      'GUSS-' + world.name.replace(/[^\p{L}\p{N}]+/gu, '-') + '-' + GAME_VERSION + '.json',
-      exportSave({ ...defaults(), ...world.progress }, true, world.name),
-    )
-  } catch {
-    $(notice).textContent = 'Não foi possível exportar a partida. Tente outra pasta.'
-  }
-}
-$('download').onclick = () => exportWorld(saves.read(saves.slot), 'checkfile')
-$('keepCopy').onclick = () => exportWorld(doomed, 'resetInfo')
-$('upload').onclick = () => {
-  $('loadfile').value = ''
-  $('loadfile').click()
-}
-$('loadfile').onchange = async () => {
-  const request = ++importRequest
-  const file = $('loadfile').files[0]
-  if (!file) return
-  imported = null
-  show('confirmLoad', false)
-  try {
-    if (file.size > MAX_BYTES) throw Error()
-    const raw = await file.text()
-    const progress = importSave(raw)
-    if (request !== importRequest || stack.at(-1) !== 'transfer') return
-    imported = progress
-    importedName = saveName(raw)
-    const spare = saves.free()
-    $('checkfile').textContent =
-      progress.stars.length +
-      ' de 3 estrelas e ' +
-      kinds(progress) +
-      ' de 6 materiais. ' + (progress.maker?.figures?.length ?? 0) + ' de 10 miniaturas.' +
-      (progress.story ? ' Nave com '+total(progress.story.installed)+'/5 peças.' : '') +
-      (spare >= 0 ? ' A partida vai para um espaço vazio e não apaga nada.'
-        : ' Os três espaços estão ocupados. Ao confirmar, você substituirá o mundo “' + saves.read(saves.slot).name + '”.')
-    show('confirmLoad', true)
-  } catch {
-    if (request !== importRequest) return
-    $('checkfile').textContent = 'Arquivo inválido. Escolha uma partida exportada do Makerverse.'
-  }
-}
-$('confirmLoad').onclick = () => {
-  if (imported) {
-    const spare = saves.free()
-    if (spare >= 0) saves.select(spare)
-    saved = imported
-    imported = null
-    start(false)
-    if (importedName) saves.rename(saves.slot, importedName)
-    toast('Partida importada')
-  }
-}
 function leave(next = []) {
   game = false
   stack = next
@@ -440,6 +378,44 @@ $('homebtn').onclick = () => {
   leave()
 }
 $('prompt').onclick = () => interact()
+// Com um dedo no controle de andar, o Android pode não gerar click para o outro.
+// Por isso o toque nos botões do jogo usa os eventos de ponteiro.
+const instant = new Set(['prompt', 'placeIt', 'rotate', 'heal'])
+const presses = new Map()
+let lastTap = -Infinity
+function tap(button) {
+  lastTap = performance.now()
+  button.click()
+}
+// O toque já acionou o botão. O click que o navegador mandar depois é ignorado,
+// para não coletar, construir ou usar a poção duas vezes.
+function echoed(e) {
+  if (!e.isTrusted || performance.now() - lastTap > 500) return false
+  e.preventDefault()
+  e.stopPropagation()
+  return true
+}
+$('hud').addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'touch') return
+  const button = e.target.closest('button')
+  if (!button || button.id === 'leap') return
+  if (instant.has(button.id)) tap(button)
+  else presses.set(e.pointerId, button)
+})
+addEventListener('pointerup', (e) => {
+  const button = presses.get(e.pointerId)
+  if (!presses.delete(e.pointerId)) return
+  const box = button.getBoundingClientRect()
+  if (e.clientX >= box.left - 8 && e.clientX <= box.right + 8 &&
+      e.clientY >= box.top - 8 && e.clientY <= box.bottom + 8) tap(button)
+})
+addEventListener('pointercancel', (e) => presses.delete(e.pointerId))
+// Evita o click que o navegador ainda enviaria para o mesmo toque.
+$('hud').addEventListener('touchend', (e) => {
+  if (e.cancelable && e.target.closest('button')) e.preventDefault()
+}, { passive: false })
+$('hud').addEventListener('click', echoed, true)
+$('modal').addEventListener('click', echoed, true)
 function toast(str, seconds = 3) {
   $('toast').textContent = str
   show('toast', true)
@@ -577,6 +553,8 @@ function init() {
   workshop = maker(scene, map, () => state, {
     renderer, shadow,
     ding(){ chord([523,659,784,1046],.12) },
+    knock(){ chord([330,494],.09,.04) },
+    saveSoon,
     album(){ openPanel('inventory'); looks.open('album') },
     viewShelf:looks.shelf,
     open: openPanel,
@@ -847,7 +825,7 @@ function interact() {
     if(result==='recorded'){
       toast('Amostra registrada · libere espaço para recolher '+pickups[i].name,2.7)
       chord([587,880],.105)
-      save()
+      saveSoon()
       refresh()
       return
     }
@@ -874,7 +852,8 @@ function interact() {
     if (s.stars.length === 3) openPanel('finish')
     else toast('Estrela coletada!   ' + s.stars.length + ' / 3', 2)
   } else workshop.print()
-  save()
+  if (['gem', 'sample', 'supply'].includes(type)) saveSoon()
+  else save()
   refresh()
 }
 function refresh() {

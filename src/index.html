@@ -72,7 +72,6 @@
         <button class="gold" id="start"><svg aria-hidden="true"><use href="#play"/></svg><span>Iniciar Aventura</span></button>
         <div class="saveActions">
           <button id="newGame"><svg aria-hidden="true"><use href="#newIcon"/></svg><span>Novo Jogo</span></button>
-          <button id="loadGame"><svg aria-hidden="true"><use href="#loadIcon"/></svg><span>Carregar Save <small>(.JSON)</small></span></button>
         </div>
         <div class="utilities">
           <button data-show="controls"><svg aria-hidden="true"><use href="#keyboard"/></svg>Controles</button>
@@ -118,7 +117,7 @@
     <div id="fuel" hidden><div></div></div>
     <button id="prompt" hidden></button>
     <button id="leaveStudio" hidden>Voltar ao Guss</button><div id="queue7" hidden></div>
-<div id="blueprint" hidden><button id="rotate">Girar<span>· R</span></button><button id="placeIt">Construir · E</button><button id="cancelIt">Cancelar</button></div>
+<div id="blueprint" hidden><div id="held"></div><button id="rotate">Girar<span>· R</span></button><button id="swapIt">Trocar<span>· B</span></button><button id="cancelIt">Guardar<span>· Esc</span></button><button id="placeIt">Construir · E</button></div>
 <div id="belt"></div>
     <div id="stick"><div></div></div>
     <button class="circle" id="leap" aria-label="Pular ou voar"><svg><use href="#jump"/></svg></button>
@@ -158,7 +157,6 @@
             <div id="qualityHelp"></div>
           </div>
           <div class="saveOptions"><h2><svg aria-hidden="true"><use href="#save13"/></svg>Partida</h2>
-            <button data-show="transfer"><svg aria-hidden="true"><use href="#loadIcon"/></svg>Importar ou exportar</button>
             <button data-show="worlds"><svg aria-hidden="true"><use href="#planet"/></svg>Meus mundos</button>
           </div>
           <div class="saveOptions"><h2><svg aria-hidden="true"><use href="#shield"/></svg>Sobre</h2>
@@ -176,14 +174,13 @@
         <h1>Apagar mundo?</h1>
         <div id="resetInfo"></div>
         Você perderá a história, os itens, as construções e as miniaturas deste mundo. Os outros mundos continuam salvos.
-        <button id="keepCopy">Exportar cópia em JSON</button>
         <button id="erase">Apagar este mundo</button>
         <button class="gold back">Cancelar</button>
       </section>
       <section id="worlds" hidden>
         <h1 class="uiTitle"><svg aria-hidden="true"><use href="#planet"/></svg>Meus mundos</h1>
         <div id="worldList"></div>
-        <div id="worldExport" role="status"></div>
+        <p class="worldNote">O jogo salva sozinho enquanto você joga.</p>
         <button class="gold back">Voltar</button>
       </section>
       <section id="paused" hidden>
@@ -194,21 +191,10 @@
           <button data-show="controls"><svg aria-hidden="true"><use href="#keyboard"/></svg>Controles</button>
           <button data-show="config"><svg aria-hidden="true"><use href="#gear"/></svg>Opções</button>
           <button id="pauseSound" type="button"><svg aria-hidden="true"><use href="#audio"/></svg>Som ligado</button>
-          <button data-show="transfer"><svg aria-hidden="true"><use href="#save13"/></svg>Salvamentos</button>
+          <button data-show="worlds"><svg aria-hidden="true"><use href="#planet"/></svg>Meus mundos</button>
           <button id="homebtn"><svg aria-hidden="true"><use href="#home"/></svg>Menu inicial</button>
         </div>
         <aside id="storage"></aside>
-      </section>
-      <section id="transfer" hidden>
-        <h1 class="uiTitle"><svg aria-hidden="true"><use href="#save13"/></svg>Salvamentos</h1><div class="status13" id="saveInfo"></div>
-        <p id="description"></p>
-        <button id="download"><svg aria-hidden="true"><use href="#save13"/></svg>Exportar partida (.JSON)</button>
-        <button id="upload"><svg aria-hidden="true"><use href="#loadIcon"/></svg>Importar arquivo JSON</button>
-        <!-- Sem accept: alguns apps entregam o JSON com outro tipo. importSave valida o conteúdo. -->
-        <input id="loadfile" hidden type="file">
-        <div id="checkfile" role="status"></div>
-        <button id="confirmLoad" hidden>Usar partida importada</button>
-        <button class="gold back">Voltar</button>
       </section>
       <section id="chart" hidden>
         <small>PLANETA ÓRBITA</small><h1>Mapa da ilha</h1>

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { group, ball, drum, box, bakeStatic, ring, light, put } from '../graphics/models.js'
+import { group, ball, drum, box, rock, bark, wood, metal, gem, leafy, bakeStatic, ring, light, put } from '../graphics/models.js'
 import { SEA } from '../world/terrain.js'
 import { supplies, tints } from '../inventory/survival.js'
 export function provisions(scene, map) {
@@ -9,25 +9,38 @@ export function provisions(scene, map) {
     ring(p, m, 0, 0.07, 0, 0.545, 0.025).rotation.x = Math.PI / 2
     if (type === 0) {
       for (const a of [-1, 0, 1])
-        ball(p, m, a * 0.19, a ? 0.44 : 0.62, 0, 0.15, 0.43, 0.18, 12).rotation.z = -a * 0.72
+        ball(p, leafy(tints[type]), a * 0.19, a ? 0.44 : 0.62, 0, 0.15, 0.43, 0.18, 12).rotation.z = -a * 0.72
       ball(p, 0xffdd54, 0, 1.05, 0, 0.16, 0.16, 0.16)
     } else if (type === 1) {
-      drum(p, m, 0, 0.805, 0, 0.001, 0.35, 0.52, 5)
-      drum(p, 0x539cff, 0, 0.285, 0, 0.35, 0.001, 0.52, 5)
+      drum(p, gem(tints[type]), 0, 0.805, 0, 0.001, 0.35, 0.52, 5)
+      drum(p, gem(0x539cff), 0, 0.285, 0, 0.35, 0.001, 0.52, 5)
       ring(p, 0xfdfaff, 0, 0.55, 0, 0.427, 0.026).rotation.x = 1.05
     } else if (type === 2) {
-      ball(p, m, 0, 0.395, 0, 0.38, 0.365, 0.38)
+      ball(p, gem(tints[type]), 0, 0.395, 0, 0.38, 0.365, 0.38)
       drum(p, 0xffe4ef, 0, 0.75, 0, 0.16, 0.15, 0.27)
-      drum(p, 0xffac34, 0, 0.93, 0, 0.18, 0.17, 0.14)
+      drum(p, wood(0xd98a3a), 0, 0.93, 0, 0.18, 0.17, 0.14)
       for (const s of [-1, 1])
         for (const w of [true, false])
           box(p, 0xffffff, 0, 0.395, s * 0.37, w ? 0.34 : 0.095, w ? 0.095 : 0.34, 0.037)
     } else if (type === 5) {
-      for (const a of [-1, 1])
-        drum(p, 0xc87d40, a * 0.16, 0.38, 0, 0.15, 0.15, 0.96, 9).rotation.x = 1.1
+      for (const [x, y] of [[-0.18, 0.24], [0.18, 0.24], [0, 0.54]]) {
+        drum(p, bark(0x9a5a30), x, y, 0, 0.18, 0.18, 0.98, 10).rotation.x = Math.PI / 2
+        for (const s of [-1, 1]) {
+          drum(p, wood(0xf0b878), x, y, s * 0.492, 0.145, 0.145, 0.02, 10).rotation.x = Math.PI / 2
+          drum(p, bark(0xb87440), x, y, s * 0.503, 0.07, 0.07, 0.012, 10).rotation.x = Math.PI / 2
+        }
+      }
+    } else if (type === 7) {
+      rock(p, 0x7d5a63, 0, 0.32, 0, 0.5, 0.4, 0.45).rotation.y = 0.4
+      for (const [x, y, z, r] of [[0.17, 0.58, 0.18, 0.2], [-0.24, 0.52, 0.16, 0.16], [0.03, 0.62, -0.2, 0.17], [0.36, 0.3, 0.2, 0.14]]) {
+        const nugget = rock(p, 0, x, y, z, r)
+        nugget.material = metal(0xf08a48)
+        nugget.rotation.set(x * 5, z * 6, y)
+      }
     } else {
-      ball(p, type === 7 ? 0xdf7134 : 0x8885ac, 0, 0.34, 0, 0.5, 0.42, 0.44, 7)
-      ball(p, m, 0.11, 0.5, 0.18, 0.31, 0.31, 0.29, 6)
+      rock(p, 0x8f8cb4, -0.06, 0.32, 0, 0.48, 0.39, 0.43).rotation.y = 0.5
+      rock(p, 0xb4b1d0, 0.27, 0.26, 0.21, 0.26, 0.24, 0.25).rotation.y = 1.3
+      rock(p, 0x77749c, 0.13, 0.57, -0.08, 0.22, 0.17, 0.2).rotation.y = 2.2
     }
     bakeStatic(p)
     map.visibility.track(p, 1.5, 65)

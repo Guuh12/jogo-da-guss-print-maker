@@ -1,13 +1,15 @@
 import { SHELF, displayCase } from '../collection/Figures.js'
 import { species } from '../companions/companions.js'
 import * as T from 'three'
-import { group, ball, box, drum, ring, light, bake, bakeStatic } from '../graphics/models.js'
+import { group, ball, box, drum, ring, light, bake, bakeStatic, wood, planks, stone, metal, gem, leafy, cloth } from '../graphics/models.js'
 import { share } from '../core/resources.js'
 const navy = 0x27335c,
   cream = 0xfff6e5,
   orange = 0xff7928,
   ice = share(light(0x78ffff)),
-  leaf = 0x56d778
+  leaf = 0x56d778,
+  steel = metal(navy),
+  panel = metal(cream)
 export const blocks = [
   ['Piso', 'Plataforma modular', 5],
   ['Parede', 'Painel reforçado', 3],
@@ -33,24 +35,24 @@ export function structure(b, preview = false) {
     D = (...a) => drum(g, ...a)
   if (k === SHELF) displayCase(g,preview)
   else if (k === 0 || k === 4) {
-    B(navy, 0, 0.065, 0, 3, 0.15, 3)
-    B(cream, 0, 0.155, 0, 2.93, 0.08, 2.93)
+    B(steel, 0, 0.065, 0, 3, 0.15, 3)
+    B(planks(0xf0c894), 0, 0.155, 0, 2.93, 0.08, 2.93)
     for (const s of [-1, 1]) B(orange, s * 1.36, 0.2, 0, 0.09, 0.02, 2.65)
   } else if (k < 4) {
-    for (const s of [-1, 1]) B(navy, s * 1.38, 1.57, 0, 0.24, 3.14, 0.26)
+    for (const s of [-1, 1]) B(steel, s * 1.38, 1.57, 0, 0.24, 3.14, 0.26)
     B(orange, 0, 2.98, 0, 2.86, 0.33, 0.26)
     if (k === 2) {
       for (const s of [-1, 1]) B(ice, s * 1.24, 1.53, 0, 0.04, 2.6, 0.09)
       const door = group(g)
       g.door = door
-      box(door, cream, 0, 1.4, 0, 2.45, 2.8, 0.13)
+      box(door, planks(0xf0c894), 0, 1.4, 0, 2.45, 2.8, 0.13)
       box(door, ice, 0, 1.58, 0, 1.27, 0.15, 0.17)
     } else {
-      B(cream, 0, 0.57, 0, 2.52, 1.14, 0.18)
-      B(cream, 0, 2.58, 0, 2.52, 0.54, 0.18)
+      B(panel, 0, 0.57, 0, 2.52, 1.14, 0.18)
+      B(panel, 0, 2.58, 0, 2.52, 0.54, 0.18)
       B(
         k === 1
-          ? cream
+          ? panel
           : preview ? ice : new T.MeshBasicMaterial({ color: 0x84efff, transparent: true, opacity: 0.26 }),
         0,
         1.73,
@@ -61,45 +63,45 @@ export function structure(b, preview = false) {
       )
     }
   } else if (k === 5) {
-    B(orange, 0, 0.5, 0, 1.84, 1, 1.21, 0.12)
-    B(navy, 0, 0.88, 0, 1.9, 0.14, 1.25)
-    for (const s of [-1, 1]) B(navy, s * 0.59, 0.58, 0, 0.17, 1.12, 1.24)
+    B(planks(0xd27a3c), 0, 0.5, 0, 1.84, 1, 1.21, 0.12)
+    B(steel, 0, 0.88, 0, 1.9, 0.14, 1.25)
+    for (const s of [-1, 1]) B(steel, s * 0.59, 0.58, 0, 0.17, 1.12, 1.24)
     B(ice, 0, 0.87, 0.66, 0.27, 0.23, 0.07)
   } else if (k === 6) {
-    B(navy, 0, 0.23, 0, 1.63, 0.46, 2.65, 0.1)
-    B(cream, 0, 0.56, 0, 1.56, 0.25, 2.57, 0.1)
-    B(0x6c59dc, 0, 0.72, 0.36, 1.55, 0.21, 1.78, 0.1)
-    B(cream, 0, 0.79, -0.91, 1.25, 0.23, 0.58, 0.1)
+    B(wood(0x9a5f3c), 0, 0.23, 0, 1.63, 0.46, 2.65, 0.1)
+    B(cloth(cream), 0, 0.56, 0, 1.56, 0.25, 2.57, 0.1)
+    B(cloth(0x6c59dc), 0, 0.72, 0.36, 1.55, 0.21, 1.78, 0.1)
+    B(cloth(cream), 0, 0.79, -0.91, 1.25, 0.23, 0.58, 0.1)
   } else if (k === 7) {
-    D(navy, 0, 0.63, 0, 0.16, 0.32, 1.26)
-    const panel = group(g, 0, 1.42, 0)
-    panel.rotation.x = 0.4
-    box(panel, cream, 0, 0, 0, 2.55, 0.14, 1.86)
+    D(steel, 0, 0.63, 0, 0.16, 0.32, 1.26)
+    const solar = group(g, 0, 1.42, 0)
+    solar.rotation.x = 0.4
+    box(solar, panel, 0, 0, 0, 2.55, 0.14, 1.86)
     for (let i = -2; i <= 2; i++)
-      for (let j = -1; j <= 1; j++) box(panel, 0x294db4, i * 0.49, 0.08, j * 0.59, 0.46, 0.05, 0.56)
+      for (let j = -1; j <= 1; j++) box(solar, metal(0x294db4), i * 0.49, 0.08, j * 0.59, 0.46, 0.05, 0.56)
   } else if (k === 9) {
-    B(0x89402e, 0, 0.24, 0, 2.27, 0.46, 1.86, 0.07)
-    B(0x4c2d45, 0, 0.48, 0, 2.08, 0.05, 1.72)
+    B(planks(0x9c5233), 0, 0.24, 0, 2.27, 0.46, 1.86, 0.07)
+    B(stone(0x4c2d45), 0, 0.48, 0, 2.08, 0.05, 1.72)
     for (let i = -1; i <= 1; i++)
       for (const s of [-1, 1]) {
-        D(leaf, i * 0.63, 0.77, s * 0.42, 0.06, 0.21, 0.59, 6)
+        D(leafy(leaf), i * 0.63, 0.77, s * 0.42, 0.06, 0.21, 0.59, 6)
         ball(g, 0xff5774, i * 0.63, 0.98, s * 0.42, 0.16)
       }
   } else if (k === 10) {
-    D(navy, 0, 1, 0, 0.1, 0.21, 2)
+    D(steel, 0, 1, 0, 0.1, 0.21, 2)
     D(ice, 0, 2.14, 0, 0.32, 0.32, 0.65)
     D(navy, 0, 2.5, 0, 0.16, 0.43, 0.13)
     const lamp = new T.PointLight(0x77ffff, 16, 7)
     lamp.position.y = 2.07
     g.add(lamp)
   } else if (k === 12) {
-    for (let s of [-1, 1]) for (let t of [-1, 1]) B(navy, s * 1.33, 1.7, t * 1.33, 0.21, 3.4, 0.21)
-    B(cream, 0, 3.45, 0, 3, 0.22, 3)
+    for (let s of [-1, 1]) for (let t of [-1, 1]) B(steel, s * 1.33, 1.7, t * 1.33, 0.21, 3.4, 0.21)
+    B(panel, 0, 3.45, 0, 3, 0.22, 3)
     B(orange, 0, 3.31, 1.49, 3, 0.23, 0.08)
     ring(g, ice, 0, 0.08, 0, 0.91, 0.04).rotation.x = Math.PI / 2
   } else {
-    B(navy, 0, 0.53, 0, 1.86, 1.06, 1.32, 0.1)
-    B(cream, 0, 1.07, 0, 2, 0.16, 1.48)
+    B(steel, 0, 0.53, 0, 1.86, 1.06, 1.32, 0.1)
+    B(k === 11 ? planks(0xf0c894) : panel, 0, 1.07, 0, 2, 0.16, 1.48)
     B(ice, 0, 0.73, 0.68, 1.16, 0.12, 0.035)
     if (k === 11) {
       B(orange, 0, 1.59, -0.48, 1.71, 0.95, 0.2)

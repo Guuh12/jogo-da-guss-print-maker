@@ -1,5 +1,5 @@
 import { characterMotion } from '../player/CharacterMotion.js'
-import { plumage } from './ArtDirection.js'
+import { plumage, surfaced, SURFACE } from './ArtDirection.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -8,11 +8,20 @@ import { share } from '../core/resources.js'
 
 const cache = new Map(),
   shapes = new Map()
-export function mat(color) {
+export function mat(color, kind = SURFACE.plain) {
   if (color.isMaterial) return color
-  if (!cache.has(color)) cache.set(color, share(new T.MeshLambertMaterial({ color })))
-  return cache.get(color)
+  const key = color + ':' + kind
+  if (!cache.has(key)) cache.set(key, share(surfaced(new T.MeshLambertMaterial({ color }), kind)))
+  return cache.get(key)
 }
+export const wood = (color) => mat(color, SURFACE.wood)
+export const planks = (color) => mat(color, SURFACE.planks)
+export const bark = (color) => mat(color, SURFACE.bark)
+export const stone = (color) => mat(color, SURFACE.stone)
+export const metal = (color) => mat(color, SURFACE.metal)
+export const gem = (color) => mat(color, SURFACE.gem)
+export const leafy = (color) => mat(color, SURFACE.leaf)
+export const cloth = (color) => mat(color, SURFACE.cloth)
 export const light = (color) => new T.MeshBasicMaterial({ color })
 export function put(parent, object, x = 0, y = 0, z = 0) {
   object.position.set(x, y, z)
@@ -51,6 +60,12 @@ export function box(p, c, x, y, z, a, b, d, r = 0, segments = 2) {
     z,
   )
 }
+// Pedra facetada, com raio 1 antes da escala.
+export function rock(p, c, x, y, z, a, b = a, d = a) {
+  const o = mesh(p, shape('rock', () => new T.DodecahedronGeometry(1)), stone(c), x, y, z)
+  o.scale.set(a, b, d)
+  return o
+}
 export function drum(p, c, x, y, z, a, b, h, n = 16) {
   return mesh(
     p,
@@ -74,7 +89,7 @@ export function ring(p, c, x, y, z, r, t) {
 // Combine non-moving parts so each material only needs one draw call.
 // As partes fixas preservam os tons originais em cada vértice e podem
 // compartilhar uma chamada por tipo de iluminação. Peças tingíveis usam bake.
-const opaque = share(new T.MeshLambertMaterial({vertexColors:true}))
+const opaque = share(surfaced(new T.MeshLambertMaterial({vertexColors:true})))
 const luminous = share(new T.MeshBasicMaterial({vertexColors:true}))
 export const bakeStatic = root => bake(root, true)
 
@@ -91,6 +106,8 @@ export function bake(root, palette = false) {
       const rgb = new Float32Array(geo.attributes.position.count * 3)
       for (let i = 0; i < rgb.length; i += 3) m.color.toArray(rgb, i)
       geo.setAttribute('color', new T.BufferAttribute(rgb, 3))
+      if (m.isMeshLambertMaterial) geo.setAttribute('surface',
+        new T.BufferAttribute(new Float32Array(geo.attributes.position.count).fill(m.userData.surface ?? 0), 1))
       m = m.isMeshBasicMaterial ? luminous : opaque
     }
     if (!sets.has(m)) sets.set(m, [])

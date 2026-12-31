@@ -62,7 +62,7 @@ test('Blubi sustenta a rede à noite e se conecta primeiro ao gerador', () => {
   const solar = {k:7}, generator = {k:8}, printer = {k:11}
   m.base = [solar,printer]
   assert.equal(powered(s),true)
-  s.time = 120
+  s.time = 180
   assert.equal(powered(s),false)
   assert.equal(assign(s,BLUBI,'base'),true)
   assign(s,PYRON,'base')
